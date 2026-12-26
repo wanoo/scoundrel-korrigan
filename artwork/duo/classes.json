@@ -1,0 +1,140 @@
+[
+  {
+    "id": "peasant",
+    "name": {
+      "fr": "Paysan",
+      "en": "Peasant",
+      "es": "Campesino"
+    },
+    "description": {
+      "fr": "Aucun modificateur.",
+      "en": "No modifiers.",
+      "es": "Sin modificadores."
+    },
+    "maxHealth": 20,
+    "weaponBonus": 0,
+    "healCardBonus": 0,
+    "escape": "standard",
+    "canHeal": true,
+    "art": {
+      "badge": "art/duo/badges/peasant.webp",
+      "korrigan": "art/duo/korrigan/classes/peasant.webp",
+      "korrigane": "art/duo/korrigane/classes/peasant.webp"
+    }
+  },
+  {
+    "id": "fighter",
+    "name": {
+      "fr": "Guerrier",
+      "en": "Fighter",
+      "es": "Guerrero"
+    },
+    "description": {
+      "fr": "Impossible de fuir.",
+      "en": "Cannot flee.",
+      "es": "No puede huir."
+    },
+    "maxHealth": 25,
+    "weaponBonus": 0,
+    "healCardBonus": 0,
+    "escape": "never",
+    "canHeal": true,
+    "art": {
+      "badge": "art/duo/badges/fighter.webp",
+      "korrigan": "art/duo/korrigan/classes/fighter.webp",
+      "korrigane": "art/duo/korrigane/classes/fighter.webp"
+    }
+  },
+  {
+    "id": "rogue",
+    "name": {
+      "fr": "Voleur",
+      "en": "Rogue",
+      "es": "Pícaro"
+    },
+    "description": {
+      "fr": "Armes renforcées de 1.",
+      "en": "Weapons gain 1 power.",
+      "es": "Las armas ganan 1 de potencia."
+    },
+    "maxHealth": 17,
+    "weaponBonus": 1,
+    "healCardBonus": 0,
+    "escape": "standard",
+    "canHeal": true,
+    "art": {
+      "badge": "art/duo/badges/rogue.webp",
+      "korrigan": "art/duo/korrigan/classes/rogue.webp",
+      "korrigane": "art/duo/korrigane/classes/rogue.webp"
+    }
+  },
+  {
+    "id": "cleric",
+    "name": {
+      "fr": "Clerc",
+      "en": "Cleric",
+      "es": "Clérigo"
+    },
+    "description": {
+      "fr": "Chaque carte de soin rend 1 point de plus.",
+      "en": "Healing cards restore 1 extra health.",
+      "es": "Cada carta de cura recupera 1 punto más."
+    },
+    "maxHealth": 18,
+    "weaponBonus": 0,
+    "healCardBonus": 1,
+    "escape": "standard",
+    "canHeal": true,
+    "art": {
+      "badge": "art/duo/badges/cleric.webp",
+      "korrigan": "art/duo/korrigan/classes/cleric.webp",
+      "korrigane": "art/duo/korrigane/classes/cleric.webp"
+    }
+  },
+  {
+    "id": "berserker",
+    "name": {
+      "fr": "Berserker",
+      "en": "Berserker",
+      "es": "Berserker"
+    },
+    "description": {
+      "fr": "Aucun soin possible.",
+      "en": "Cannot heal.",
+      "es": "No puede recuperar vida."
+    },
+    "maxHealth": 35,
+    "weaponBonus": 0,
+    "healCardBonus": 0,
+    "escape": "standard",
+    "canHeal": false,
+    "art": {
+      "badge": "art/duo/badges/berserker.webp",
+      "korrigan": "art/duo/korrigan/classes/berserker.webp",
+      "korrigane": "art/duo/korrigane/classes/berserker.webp"
+    }
+  },
+  {
+    "id": "cheat",
+    "name": {
+      "fr": "Tricheur",
+      "en": "Cheat",
+      "es": "Tramposo"
+    },
+    "description": {
+      "fr": "Fuites consécutives autorisées.",
+      "en": "Can flee on consecutive turns.",
+      "es": "Puede huir en turnos consecutivos."
+    },
+    "maxHealth": 10,
+    "weaponBonus": 0,
+    "healCardBonus": 0,
+    "escape": "unlimited",
+    "canHeal": true,
+    "art": {
+      "badge": "art/duo/badges/cheat.webp",
+      "korrigan": "art/duo/korrigan/classes/cheat.webp",
+      "korrigane": "art/duo/korrigane/classes/cheat.webp"
+    }
+  }
+]

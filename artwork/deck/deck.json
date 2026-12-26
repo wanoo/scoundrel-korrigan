@@ -1,0 +1,695 @@
+[
+  {
+    "id": "S2",
+    "suit": "spades",
+    "rank": "2",
+    "kind": "monster",
+    "value": 2,
+    "name": {
+      "fr": "Bernard-l’ermite",
+      "en": "Hermit crab",
+      "es": "Ermitaño"
+    },
+    "art": "art/deck/S2.webp"
+  },
+  {
+    "id": "S3",
+    "suit": "spades",
+    "rank": "3",
+    "kind": "monster",
+    "value": 3,
+    "name": {
+      "fr": "Poisson-globe",
+      "en": "Pufferfish",
+      "es": "Pez globo"
+    },
+    "art": "art/deck/S3.webp"
+  },
+  {
+    "id": "S4",
+    "suit": "spades",
+    "rank": "4",
+    "kind": "monster",
+    "value": 4,
+    "name": {
+      "fr": "Goéland voleur",
+      "en": "Thieving gull",
+      "es": "Gaviota ladrona"
+    },
+    "art": "art/deck/S4.webp"
+  },
+  {
+    "id": "S5",
+    "suit": "spades",
+    "rank": "5",
+    "kind": "monster",
+    "value": 5,
+    "name": {
+      "fr": "Homard bleu",
+      "en": "Blue lobster",
+      "es": "Bogavante azul"
+    },
+    "art": "art/deck/S5.webp"
+  },
+  {
+    "id": "S6",
+    "suit": "spades",
+    "rank": "6",
+    "kind": "monster",
+    "value": 6,
+    "name": {
+      "fr": "Murène",
+      "en": "Moray eel",
+      "es": "Morena"
+    },
+    "art": "art/deck/S6.webp"
+  },
+  {
+    "id": "S7",
+    "suit": "spades",
+    "rank": "7",
+    "kind": "monster",
+    "value": 7,
+    "name": {
+      "fr": "Méduse fantôme",
+      "en": "Ghost jellyfish",
+      "es": "Medusa espectral"
+    },
+    "art": "art/deck/S7.webp"
+  },
+  {
+    "id": "S8",
+    "suit": "spades",
+    "rank": "8",
+    "kind": "monster",
+    "value": 8,
+    "name": {
+      "fr": "Morse gris",
+      "en": "Grey walrus",
+      "es": "Morsa gris"
+    },
+    "art": "art/deck/S8.webp"
+  },
+  {
+    "id": "S9",
+    "suit": "spades",
+    "rank": "9",
+    "kind": "monster",
+    "value": 9,
+    "name": {
+      "fr": "Requin des récifs",
+      "en": "Reef shark",
+      "es": "Tiburón de arrecife"
+    },
+    "art": "art/deck/S9.webp"
+  },
+  {
+    "id": "S10",
+    "suit": "spades",
+    "rank": "10",
+    "kind": "monster",
+    "value": 10,
+    "name": {
+      "fr": "Poulpe géant",
+      "en": "Giant octopus",
+      "es": "Pulpo gigante"
+    },
+    "art": "art/deck/S10.webp"
+  },
+  {
+    "id": "SJ",
+    "suit": "spades",
+    "rank": "J",
+    "kind": "monster",
+    "value": 11,
+    "name": {
+      "fr": "Espadon d’acier",
+      "en": "Steel swordfish",
+      "es": "Pez espada de acero"
+    },
+    "art": "art/deck/SJ.webp"
+  },
+  {
+    "id": "SQ",
+    "suit": "spades",
+    "rank": "Q",
+    "kind": "monster",
+    "value": 12,
+    "name": {
+      "fr": "Sirène des brisants",
+      "en": "Siren of the surf",
+      "es": "Sirena del oleaje"
+    },
+    "art": "art/deck/SQ.webp"
+  },
+  {
+    "id": "SK",
+    "suit": "spades",
+    "rank": "K",
+    "kind": "monster",
+    "value": 13,
+    "name": {
+      "fr": "Roi des crabes",
+      "en": "Crab king",
+      "es": "Rey cangrejo"
+    },
+    "art": "art/deck/SK.webp"
+  },
+  {
+    "id": "SA",
+    "suit": "spades",
+    "rank": "A",
+    "kind": "monster",
+    "value": 14,
+    "name": {
+      "fr": "Dragon des mers",
+      "en": "Sea dragon",
+      "es": "Dragón marino"
+    },
+    "art": "art/deck/SA.webp"
+  },
+  {
+    "id": "C2",
+    "suit": "clubs",
+    "rank": "2",
+    "kind": "monster",
+    "value": 2,
+    "name": {
+      "fr": "Amanite",
+      "en": "Toadstool",
+      "es": "Amanita"
+    },
+    "art": "art/deck/C2.webp"
+  },
+  {
+    "id": "C3",
+    "suit": "clubs",
+    "rank": "3",
+    "kind": "monster",
+    "value": 3,
+    "name": {
+      "fr": "Hérisson",
+      "en": "Hedgehog",
+      "es": "Erizo"
+    },
+    "art": "art/deck/C3.webp"
+  },
+  {
+    "id": "C4",
+    "suit": "clubs",
+    "rank": "4",
+    "kind": "monster",
+    "value": 4,
+    "name": {
+      "fr": "Hermine rusée",
+      "en": "Sly stoat",
+      "es": "Armiño astuto"
+    },
+    "art": "art/deck/C4.webp"
+  },
+  {
+    "id": "C5",
+    "suit": "clubs",
+    "rank": "5",
+    "kind": "monster",
+    "value": 5,
+    "name": {
+      "fr": "Crapaud des marais",
+      "en": "Marsh toad",
+      "es": "Sapo del pantano"
+    },
+    "art": "art/deck/C5.webp"
+  },
+  {
+    "id": "C6",
+    "suit": "clubs",
+    "rank": "6",
+    "kind": "monster",
+    "value": 6,
+    "name": {
+      "fr": "Corbeau noir",
+      "en": "Black raven",
+      "es": "Cuervo negro"
+    },
+    "art": "art/deck/C6.webp"
+  },
+  {
+    "id": "C7",
+    "suit": "clubs",
+    "rank": "7",
+    "kind": "monster",
+    "value": 7,
+    "name": {
+      "fr": "Vipère",
+      "en": "Viper",
+      "es": "Víbora"
+    },
+    "art": "art/deck/C7.webp"
+  },
+  {
+    "id": "C8",
+    "suit": "clubs",
+    "rank": "8",
+    "kind": "monster",
+    "value": 8,
+    "name": {
+      "fr": "Blaireau",
+      "en": "Badger",
+      "es": "Tejón"
+    },
+    "art": "art/deck/C8.webp"
+  },
+  {
+    "id": "C9",
+    "suit": "clubs",
+    "rank": "9",
+    "kind": "monster",
+    "value": 9,
+    "name": {
+      "fr": "Loup des landes",
+      "en": "Moor wolf",
+      "es": "Lobo del páramo"
+    },
+    "art": "art/deck/C9.webp"
+  },
+  {
+    "id": "C10",
+    "suit": "clubs",
+    "rank": "10",
+    "kind": "monster",
+    "value": 10,
+    "name": {
+      "fr": "Ours des ruches",
+      "en": "Honey bear",
+      "es": "Oso melero"
+    },
+    "art": "art/deck/C10.webp"
+  },
+  {
+    "id": "CJ",
+    "suit": "clubs",
+    "rank": "J",
+    "kind": "monster",
+    "value": 11,
+    "name": {
+      "fr": "Sanglier de ronces",
+      "en": "Briar boar",
+      "es": "Jabalí de zarzas"
+    },
+    "art": "art/deck/CJ.webp"
+  },
+  {
+    "id": "CQ",
+    "suit": "clubs",
+    "rank": "Q",
+    "kind": "monster",
+    "value": 12,
+    "name": {
+      "fr": "Reine des ombres",
+      "en": "Shadow queen",
+      "es": "Reina de las sombras"
+    },
+    "art": "art/deck/CQ.webp"
+  },
+  {
+    "id": "CK",
+    "suit": "clubs",
+    "rank": "K",
+    "kind": "monster",
+    "value": 13,
+    "name": {
+      "fr": "Roi des chênes",
+      "en": "Oak king",
+      "es": "Rey de los robles"
+    },
+    "art": "art/deck/CK.webp"
+  },
+  {
+    "id": "CA",
+    "suit": "clubs",
+    "rank": "A",
+    "kind": "monster",
+    "value": 14,
+    "name": {
+      "fr": "Géant de granit",
+      "en": "Granite giant",
+      "es": "Gigante de granito"
+    },
+    "art": "art/deck/CA.webp"
+  },
+  {
+    "id": "H2",
+    "suit": "hearts",
+    "rank": "2",
+    "kind": "heal",
+    "category": "potion",
+    "value": 2,
+    "name": {
+      "fr": "Fiole de framboise",
+      "en": "Raspberry tonic",
+      "es": "Tónico de frambuesa"
+    },
+    "art": "art/deck/H2.webp"
+  },
+  {
+    "id": "H3",
+    "suit": "hearts",
+    "rank": "3",
+    "kind": "heal",
+    "category": "potion",
+    "value": 3,
+    "name": {
+      "fr": "Élixir de trèfle",
+      "en": "Clover elixir",
+      "es": "Elixir de trébol"
+    },
+    "art": "art/deck/H3.webp"
+  },
+  {
+    "id": "H4",
+    "suit": "hearts",
+    "rank": "4",
+    "kind": "heal",
+    "category": "potion",
+    "value": 4,
+    "name": {
+      "fr": "Potion de bruyère",
+      "en": "Heather potion",
+      "es": "Poción de brezo"
+    },
+    "art": "art/deck/H4.webp"
+  },
+  {
+    "id": "H5",
+    "suit": "hearts",
+    "rank": "5",
+    "kind": "heal",
+    "category": "meal",
+    "value": 5,
+    "name": {
+      "fr": "Soupe de poisson",
+      "en": "Fish soup",
+      "es": "Sopa de pescado"
+    },
+    "art": "art/deck/H5.webp"
+  },
+  {
+    "id": "H6",
+    "suit": "hearts",
+    "rank": "6",
+    "kind": "heal",
+    "category": "meal",
+    "value": 6,
+    "name": {
+      "fr": "Galette complète",
+      "en": "Buckwheat galette",
+      "es": "Galette completa"
+    },
+    "art": "art/deck/H6.webp"
+  },
+  {
+    "id": "H7",
+    "suit": "hearts",
+    "rank": "7",
+    "kind": "heal",
+    "category": "meal",
+    "value": 7,
+    "name": {
+      "fr": "Cotriade",
+      "en": "Breton fish stew",
+      "es": "Caldereta bretona"
+    },
+    "art": "art/deck/H7.webp"
+  },
+  {
+    "id": "H8",
+    "suit": "hearts",
+    "rank": "8",
+    "kind": "heal",
+    "category": "pastry",
+    "value": 8,
+    "name": {
+      "fr": "Palets bretons",
+      "en": "Butter biscuits",
+      "es": "Galletas bretonas"
+    },
+    "art": "art/deck/H8.webp"
+  },
+  {
+    "id": "H9",
+    "suit": "hearts",
+    "rank": "9",
+    "kind": "heal",
+    "category": "pastry",
+    "value": 9,
+    "name": {
+      "fr": "Far breton",
+      "en": "Breton prune flan",
+      "es": "Far bretón"
+    },
+    "art": "art/deck/H9.webp"
+  },
+  {
+    "id": "H10",
+    "suit": "hearts",
+    "rank": "10",
+    "kind": "heal",
+    "category": "pastry",
+    "value": 10,
+    "name": {
+      "fr": "Kouign-amann",
+      "en": "Kouign-amann",
+      "es": "Kouign-amann"
+    },
+    "art": "art/deck/H10.webp"
+  },
+  {
+    "id": "HJ",
+    "suit": "hearts",
+    "rank": "J",
+    "kind": "relic",
+    "value": null,
+    "effect": "retreat",
+    "name": {
+      "fr": "Bottes du vent",
+      "en": "Wind boots",
+      "es": "Botas del viento"
+    },
+    "art": "art/deck/HJ.webp"
+  },
+  {
+    "id": "HQ",
+    "suit": "hearts",
+    "rank": "Q",
+    "kind": "relic",
+    "value": null,
+    "effect": "boost",
+    "name": {
+      "fr": "Miel des landes",
+      "en": "Moorland honey",
+      "es": "Miel del páramo"
+    },
+    "art": "art/deck/HQ.webp"
+  },
+  {
+    "id": "HK",
+    "suit": "hearts",
+    "rank": "K",
+    "kind": "relic",
+    "value": null,
+    "effect": "exchange",
+    "name": {
+      "fr": "Miroir des fées",
+      "en": "Fairy mirror",
+      "es": "Espejo de las hadas"
+    },
+    "art": "art/deck/HK.webp"
+  },
+  {
+    "id": "HA",
+    "suit": "hearts",
+    "rank": "A",
+    "kind": "relic",
+    "value": null,
+    "effect": "banish",
+    "name": {
+      "fr": "Cierge des veilleurs",
+      "en": "Watchers’ candle",
+      "es": "Cirio de los vigías"
+    },
+    "art": "art/deck/HA.webp"
+  },
+  {
+    "id": "D2",
+    "suit": "diamonds",
+    "rank": "2",
+    "kind": "weapon",
+    "value": 2,
+    "name": {
+      "fr": "Lance-pierre",
+      "en": "Catapult",
+      "es": "Tirachinas"
+    },
+    "art": "art/deck/D2.webp"
+  },
+  {
+    "id": "D3",
+    "suit": "diamonds",
+    "rank": "3",
+    "kind": "weapon",
+    "value": 3,
+    "name": {
+      "fr": "Gourdin de chêne",
+      "en": "Oak club",
+      "es": "Garrote de roble"
+    },
+    "art": "art/deck/D3.webp"
+  },
+  {
+    "id": "D4",
+    "suit": "diamonds",
+    "rank": "4",
+    "kind": "weapon",
+    "value": 4,
+    "name": {
+      "fr": "Dague de marin",
+      "en": "Sailor’s dagger",
+      "es": "Daga de marinero"
+    },
+    "art": "art/deck/D4.webp"
+  },
+  {
+    "id": "D5",
+    "suit": "diamonds",
+    "rank": "5",
+    "kind": "weapon",
+    "value": 5,
+    "name": {
+      "fr": "Hachette",
+      "en": "Hatchet",
+      "es": "Hachuela"
+    },
+    "art": "art/deck/D5.webp"
+  },
+  {
+    "id": "D6",
+    "suit": "diamonds",
+    "rank": "6",
+    "kind": "weapon",
+    "value": 6,
+    "name": {
+      "fr": "Arc d’if",
+      "en": "Yew bow",
+      "es": "Arco de tejo"
+    },
+    "art": "art/deck/D6.webp"
+  },
+  {
+    "id": "D7",
+    "suit": "diamonds",
+    "rank": "7",
+    "kind": "weapon",
+    "value": 7,
+    "name": {
+      "fr": "Marteau de guerre",
+      "en": "War hammer",
+      "es": "Martillo de guerra"
+    },
+    "art": "art/deck/D7.webp"
+  },
+  {
+    "id": "D8",
+    "suit": "diamonds",
+    "rank": "8",
+    "kind": "weapon",
+    "value": 8,
+    "name": {
+      "fr": "Harpon",
+      "en": "Harpoon",
+      "es": "Arpón"
+    },
+    "art": "art/deck/D8.webp"
+  },
+  {
+    "id": "D9",
+    "suit": "diamonds",
+    "rank": "9",
+    "kind": "weapon",
+    "value": 9,
+    "name": {
+      "fr": "Épée des landes",
+      "en": "Moorland blade",
+      "es": "Espada del páramo"
+    },
+    "art": "art/deck/D9.webp"
+  },
+  {
+    "id": "D10",
+    "suit": "diamonds",
+    "rank": "10",
+    "kind": "weapon",
+    "value": 10,
+    "name": {
+      "fr": "Trident des marées",
+      "en": "Tidal trident",
+      "es": "Tridente de las mareas"
+    },
+    "art": "art/deck/D10.webp"
+  },
+  {
+    "id": "DJ",
+    "suit": "diamonds",
+    "rank": "J",
+    "kind": "relic",
+    "value": null,
+    "effect": "retreat",
+    "name": {
+      "fr": "Carte des passes",
+      "en": "Channel chart",
+      "es": "Carta de los pasos"
+    },
+    "art": "art/deck/DJ.webp"
+  },
+  {
+    "id": "DQ",
+    "suit": "diamonds",
+    "rank": "Q",
+    "kind": "relic",
+    "value": null,
+    "effect": "boost",
+    "name": {
+      "fr": "Coupe des sources",
+      "en": "Spring chalice",
+      "es": "Cáliz manantial"
+    },
+    "art": "art/deck/DQ.webp"
+  },
+  {
+    "id": "DK",
+    "suit": "diamonds",
+    "rank": "K",
+    "kind": "relic",
+    "value": null,
+    "effect": "exchange",
+    "name": {
+      "fr": "Boussole des îles",
+      "en": "Island compass",
+      "es": "Brújula de las islas"
+    },
+    "art": "art/deck/DK.webp"
+  },
+  {
+    "id": "DA",
+    "suit": "diamonds",
+    "rank": "A",
+    "kind": "relic",
+    "value": null,
+    "effect": "banish",
+    "name": {
+      "fr": "Cloche du large",
+      "en": "Offshore bell",
+      "es": "Campana de alta mar"
+    },
+    "art": "art/deck/DA.webp"
+  }
+]

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "neutral",
+    "name": {
+      "fr": "Neutre",
+      "en": "Neutral",
+      "es": "Neutral"
+    },
+    "event": "idle",
+    "priority": 0,
+    "durationMs": 0,
+    "art": {
+      "korrigan": "art/duo/korrigan/reactions/neutral.webp",
+      "korrigane": "art/duo/korrigane/reactions/neutral.webp"
+    }
+  },
+  {
+    "id": "smile",
+    "name": {
+      "fr": "Sourire",
+      "en": "Smile",
+      "es": "Sonrisa"
+    },
+    "event": "healthRestored",
+    "priority": 2,
+    "durationMs": 950,
+    "art": {
+      "korrigan": "art/duo/korrigan/reactions/smile.webp",
+      "korrigane": "art/duo/korrigane/reactions/smile.webp"
+    }
+  },
+  {
+    "id": "victory",
+    "name": {
+      "fr": "Victoire",
+      "en": "Victory",
+      "es": "Victoria"
+    },
+    "event": "won",
+    "priority": 5,
+    "durationMs": null,
+    "art": {
+      "korrigan": "art/duo/korrigan/reactions/victory.webp",
+      "korrigane": "art/duo/korrigane/reactions/victory.webp"
+    }
+  },
+  {
+    "id": "surprise",
+    "name": {
+      "fr": "Surprise",
+      "en": "Surprise",
+      "es": "Sorpresa"
+    },
+    "event": "relicRevealed",
+    "priority": 1,
+    "durationMs": 850,
+    "art": {
+      "korrigan": "art/duo/korrigan/reactions/surprise.webp",
+      "korrigane": "art/duo/korrigane/reactions/surprise.webp"
+    }
+  },
+  {
+    "id": "worry",
+    "name": {
+      "fr": "Inquiétude",
+      "en": "Worry",
+      "es": "Preocupación"
+    },
+    "event": "lowHealth",
+    "priority": 0,
+    "durationMs": 0,
+    "art": {
+      "korrigan": "art/duo/korrigan/reactions/worry.webp",
+      "korrigane": "art/duo/korrigane/reactions/worry.webp"
+    }
+  },
+  {
+    "id": "hurt",
+    "name": {
+      "fr": "Blessure",
+      "en": "Hurt",
+      "es": "Dolor"
+    },
+    "event": "healthLost",
+    "priority": 3,
+    "durationMs": 720,
+    "art": {
+      "korrigan": "art/duo/korrigan/reactions/hurt.webp",
+      "korrigane": "art/duo/korrigane/reactions/hurt.webp"
+    }
+  },
+  {
+    "id": "focus",
+    "name": {
+      "fr": "Concentration",
+      "en": "Focus",
+      "es": "Concentración"
+    },
+    "event": "combatPreview",
+    "priority": 1,
+    "durationMs": 0,
+    "art": {
+      "korrigan": "art/duo/korrigan/reactions/focus.webp",
+      "korrigane": "art/duo/korrigane/reactions/focus.webp"
+    }
+  },
+  {
+    "id": "defeat",
+    "name": {
+      "fr": "Défaite",
+      "en": "Defeat",
+      "es": "Derrota"
+    },
+    "event": "lost",
+    "priority": 5,
+    "durationMs": null,
+    "art": {
+      "korrigan": "art/duo/korrigan/reactions/defeat.webp",
+      "korrigane": "art/duo/korrigane/reactions/defeat.webp"
+    }
+  }
+]

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#142331" />
+    <link rel="icon" href="./icon-192.png" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <title>Solitaire Korrigan</title>
+  </head>
+  <body class="home">
+    <div id="landscape" aria-hidden="true"></div>
+    <header>
+      <div class="brand"><svg id="triskel" viewBox="-25 -25 50 50" aria-hidden="true"></svg>Solitaire Korrigan</div>
+      <nav data-i18n-label="controls">
+        <button id="sound" data-i18n-label="soundOff"></button>
+        <button id="undo" data-i18n-label="undo"></button>
+        <button id="restart" data-i18n-label="restart"></button>
+        <button id="help" data-i18n-label="help"></button>
+      </nav>
+    </header>
+    <section id="welcome">
+      <div class="eyebrow" data-i18n="journey"></div>
+      <h1>Solitaire<br>Korrigan</h1>
+      <button class="primary" id="start" data-i18n="begin"></button>
+    </section>
+    <section id="choose" hidden>
+      <h1 data-i18n="chooseRole"></h1>
+      <div id="classes"></div>
+      <button id="cancel" data-i18n="cancel"></button>
+    </section>
+    <main hidden>
+      <section id="location" data-i18n-label="progress">
+        <div class="eyebrow"><span id="step"></span></div>
+        <h1></h1>
+        <div id="tools">
+          <span id="role"></span>
+          <span id="effects"></span>
+          <button id="flee" data-i18n="flee"></button>
+        </div>
+      </section>
+      <section class="table" data-i18n-label="hand">
+        <button id="deck"><span class="back"></span><span id="count"></span></button>
+        <div id="hand"></div>
+      </section>
+      <div class="prompt">
+        <div id="instruction"></div>
+        <div id="message" aria-live="polite"></div>
+      </div>
+      <section class="team" data-i18n-label="team">
+        <button id="dodge" class="hero">
+          <img alt="" />
+          <span><b data-i18n="traveller"></b><small></small></span>
+        </button>
+        <div class="stats">
+          <div id="life"></div>
+          <button id="guard"></button>
+        </div>
+        <button id="heal" class="hero">
+          <img alt="" />
+          <span><b data-i18n="herbalist"></b><small></small></span>
+        </button>
+      </section>
+    </main>
+    <dialog aria-labelledby="modal-title">
+      <button id="close" data-i18n-label="close"></button>
+      <div id="content"></div>
+      <footer hidden>
+        <button id="menu-install" data-install data-i18n="install" hidden></button>
+        <p data-install-tip data-i18n="ios" hidden></p>
+        <button id="update-now" hidden data-i18n="update"></button>
+        <div data-i18n="prototype"></div>
+        <p data-i18n="credits"></p>
+        <span id="version"></span>
+      </footer>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,203 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync, existsSync } from 'node:fs'
+import { findNetworkUse, translationGaps } from '@travellingkorrigan/kit/checks'
+import {
+  cards, classes, canFlee, deal, hiddenCards, ids, move, phase, power, remaining,
+  replay, score, stage, stages, start, visible
+} from '../src/game.ts'
+import { route, steps } from './journey.mjs'
+
+const order = first => [...first, ...ids.filter(id => !first.includes(id))]
+const initial = (first, role = 'peasant') => start(order(first.split(' ')), role)
+const run = (game, ...actions) => actions.reduce((g, a) => move(g, cards[a] ? { card: a } : a), game)
+
+test('52 cartes, quatre enseignes, huit reliques et 96 portraits', () => {
+  assert.equal(new Set(ids).size, 52)
+  for (const [kind, n] of Object.entries({ monster:26, weapon:9, heal:9, relic:8 }))
+    assert.equal(ids.filter(id => cards[id].kind === kind).length, n)
+  for (const suit of 'SCHD') {
+    for (const [i, rank] of '2 3 4 5 6 7 8 9 10 J Q K A'.split(' ').entries()) {
+      const c = cards[suit+rank]
+      assert.equal(c.value, i >= 9 && 'HD'.includes(suit) ? null : i + 2)
+      assert.ok(existsSync('public/' + c.art))
+      for (const lang of ['fr','es','en']) assert.ok(c.name[lang])
+    }
+  }
+  const portraits = JSON.parse(readFileSync('artwork/duo/class-reactions.json'))
+  const files = classes.flatMap(c => ['korrigan','korrigane'].flatMap(hero => Object.values(portraits[c.id][hero])))
+  assert.equal(new Set(files).size, 96)
+  assert.ok(files.every(f => existsSync('public/' + f)))
+})
+
+test('après trois choix, le quatrième garde sa position et ses voisins sont renouvelés', () => {
+  const g = initial('S2 D2 H2 D4')
+  assert.equal(remaining(g), 52)
+  assert.equal(move(g, 'draw'), g)
+  const before = run(g, 'D2','S2','H2')
+  assert.equal(phase(before), 'draw')
+  assert.equal(run(before, 'D4'), before)
+  const after = move(before, 'draw')
+  assert.deepEqual(after.hand, [...g.deck.slice(0,3),'D4'])
+  assert.equal(after.kept,'D4')
+  assert.equal(after.deck.length, 45)
+  assert.equal(remaining(after), 49)
+  assert.equal(after.healed,false)
+  const save = { hidden:[...after.hand,'S2','D4'] }
+  assert.deepEqual([...hiddenCards(after, save, false)], g.deck.slice(0,3))
+  assert.equal(hiddenCards(after, save, true).size, 0)
+})
+
+test('fuite ordonnée et restrictions du Guerrier et du Tricheur', () => {
+  const g = initial('C2 H3 HJ H4')
+  const after = move(g, 'flee')
+  assert.deepEqual(after.deck.slice(-4), g.hand)
+  assert.deepEqual(after.hand, g.deck.slice(0,4))
+  assert.equal(remaining(after), 52)
+  assert.equal(move(after,'flee'), after)
+  assert.ok(!canFlee(run(g,'C2')))
+  assert.ok(canFlee(run(after,'S2','S3','S4','draw')))
+  assert.equal(canFlee(start(ids,'fighter')),false)
+  assert.equal(start(ids,'fighter').life,25)
+  assert.equal(canFlee(run(start(ids,'cheat'),'flee','flee')),true)
+  assert.equal(start(ids,'cheat').life,10)
+})
+
+test('limite strictement décroissante, puissance constante, option mains nues et remplacement', () => {
+  const g = run(initial('D6 S8 C8 D3'),'D6')
+  assert.equal(g.limit,14)
+  const first = run(g,'S8')
+  assert.equal(first.life,18)
+  assert.equal(first.limit,7)
+  assert.equal(run(first,'C8').life,10)
+  assert.equal(run(first,'D3').limit,14)
+  assert.equal(power(run(first,'D3')),3)
+  assert.equal(power(first),6)
+  assert.equal(run(g,{card:'S8',bare:true}).limit,14)
+  const rogue = run(initial('D6 S8 C7 H2','rogue'),'D6','S8','C7')
+  assert.equal(rogue.life,16)
+  assert.equal(rogue.limit,6)
+})
+
+test('un soin par étape, bonus de classe, plafond et interdiction du Berserker', () => {
+  for (const [role, life] of [['cleric',13],['peasant',14],['berserker',25]]) {
+    const g = run(initial('S10 H4 H9 D3',role),'S10','H4','H9')
+    assert.equal(g.life,life)
+  }
+  const full = initial('H10 S2 H3 C2')
+  assert.equal(run(full,'H10','S2','H3').life,18)
+  assert.equal(run(full,'S2','H10').life,20)
+  assert.equal(run(initial('S2 H2 S3 D2','berserker'),'S2','heal').life,33)
+})
+
+test('les pouvoirs du duo ne coûtent aucune carte et ne servent qu’une fois', () => {
+  const g = run(initial('C8 C2 S5 H3'),'C8','heal','dodge','C2')
+  assert.equal(g.life,15)
+  assert.equal(remaining(g),50)
+  assert.equal(move(g,'heal'),g)
+  assert.equal(move(g,'dodge'),g)
+  assert.equal(run(g,'S5').life,10)
+})
+
+for (const suit of ['H','D']) {
+  test('reliques de ' + suit + ' et interactions avec le duo', () => {
+    const g = initial('D8 '+suit+'A SA C3')
+    const after = run(g,'D8','dodge',suit+'A','SA')
+    assert.equal(after.limit,14)
+    assert.equal(after.dodge,'armed')
+    assert.equal(after.life,20)
+    const boost = initial('S10 '+suit+'Q H2 C3','cleric')
+    assert.equal(run(boost,'S10',suit+'Q','H2').life,14)
+    assert.equal(run(boost,'S10','C3',suit+'Q','draw').boost,false)
+    const king = run(initial(suit+'K D4 C3 H6'),suit+'K')
+    assert.equal(run(king,'D4'),king)
+    assert.equal(run(king,{card:'D4',insteadOf:'D4'}),king)
+    const swap = run(king,{card:'D4',insteadOf:'C3'})
+    assert.equal(swap.weapon,'D4')
+    assert.deepEqual(visible(swap),['C3','H6'])
+    assert.equal(swap.exchange,false)
+    const retreat = run(initial(suit+'J C3 H3 C6','fighter'),suit+'J')
+    assert.equal(phase(retreat),'draw')
+    assert.deepEqual(retreat.deck.slice(-3),['C3','H3','C6'])
+    assert.equal(remaining(move(retreat,'draw')),51)
+  })
+}
+
+test('retraite tardive, main incomplète et dernier monstre obligatoire', () => {
+  const g = { ...start(ids,'peasant'), deck:[], hand:['HJ','SA','C7',null] }
+  const after = run(g,'HJ','draw')
+  assert.deepEqual(after.hand,['SA','C7',null,null])
+  assert.equal(phase(run(after,'SA')),'play')
+  const lost = run(after,'SA','C7')
+  assert.equal(phase(lost),'lost')
+  assert.equal(score(lost),-1)
+  assert.equal(phase(run(after,'dodge','SA','C7')),'won')
+  assert.equal(score(run({ ...g, life:2 }, 'SA')), -19)
+  assert.equal(phase(run({...g, hand:['HJ','H2',null,null]},'HJ','draw')),'won')
+})
+
+test('traversée complète, annulation par relecture et score du dernier soin', () => {
+  let game = start(route,'peasant')
+  const seen = new Set()
+  for (const [i,action] of steps.entries()) {
+    seen.add(stage(game))
+    const next = move(game, action)
+    assert.notEqual(next,game,JSON.stringify({action, i, hand:game.hand}))
+    assert.deepEqual(replay({role:'peasant', order:route, actions:steps.slice(0,i)}),game)
+    game = next
+  }
+  assert.equal(seen.size,6)
+  assert.equal(phase(game),'won')
+  assert.deepEqual(visible(game),['H8'])
+  assert.equal(score(game),game.life + 8)
+})
+
+test('sauvegardes invalides rejetées et fuite annulable', () => {
+  assert.throws(() => start(ids.map(()=>'C2'),'rogue'))
+  assert.throws(() => start(ids,'pirate'))
+  for (const a of [null,5,'draw',{card:'S2',bare:true},{card:'HJ'},{card:null}])
+    assert.throws(() => replay({role:'rogue',order:ids,actions:[a]}))
+  const save = {role:'rogue',order:ids,actions:['flee']}
+  assert.equal(replay(save).fled,true)
+  save.actions.pop()
+  assert.deepEqual(replay(save),start(ids,'rogue'))
+})
+
+test('600 donnes reproductibles sans perte ni duplication', () => {
+  let seed = 937
+  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647
+  for (const role of classes) for (let i=0;i<100;i++) {
+    let g = start(deal(random),role.id)
+    for (let turn=0;turn<150;turn++) {
+      const hand = visible(g)
+      assert.equal(new Set([...hand,...g.deck]).size,remaining(g))
+      if (['lost','won'].includes(phase(g))) break
+      const a = phase(g) === 'draw' ? 'draw' : canFlee(g) && random()<.2 ? 'flee' :
+        {card:hand[0],insteadOf:g.exchange ? hand[1] : undefined}
+      const next = move(g,a)
+      assert.notEqual(next,g)
+      assert.equal(remaining(next),remaining(g)-(typeof a === 'string'?0:1))
+      g = next
+    }
+    assert.ok(['won','lost'].includes(phase(g)))
+  }
+})
+test('les trois langues ont les mêmes clés et les mêmes paramètres', () => {
+  const locales = Object.fromEntries(['fr', 'en', 'es'].map(lang =>
+    [lang, JSON.parse(readFileSync('src/locales/' + lang + '.json', 'utf8'))]))
+  assert.deepEqual(translationGaps(locales), {})
+  const params = text => (text.match(/\{\w+\}/g) ?? []).sort()
+  for (const dict of Object.values(locales)) {
+    for (const key of stages) assert.ok(dict[key])
+    for (const [key, text] of Object.entries(dict)) {
+      assert.deepEqual(params(text), params(locales.en[key]), key)
+      assert.doesNotMatch(text, /[–—]/)
+    }
+  }
+})
+
+test('le jeu ne charge aucun service distant', () => {
+  const files = ['index.html', ...readdirSync('src', { recursive: true, withFileTypes: true })
+    .filter(entry => entry.isFile()).map(entry => entry.parentPath + '/' + entry.name)]
+  assert.deepEqual(findNetworkUse(Object.fromEntries(files.map(path => [path, readFileSync(path, 'utf8')]))), [])
+})

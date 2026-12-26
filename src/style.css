@@ -1,0 +1,711 @@
+:root {
+  font-family: 'Open Sans', sans-serif;
+  font-weight: 600;
+  color: #fff3d4;
+  background: #142331;
+  --gold: #f1ce86;
+  --serif: 'Alegreya', Georgia, serif;
+  --card: min(15.6vw, 24svh, 255px);
+  --gap: calc(var(--card) * .105);
+  --shade: 0 2px 6px #031b20, 0 2px 20px #02161c;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+}
+#landscape, #landscape img, #landscape::after {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+#landscape { z-index: -1 }
+#landscape::after {
+  content: '';
+  background: linear-gradient(180deg, #081624b5, #12293a38 29%, transparent 42%, #0c202a66 65%, #071627b8);
+}
+button {
+  background: none;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background .2s, color .2s, box-shadow .2s, transform .2s;
+}
+button:disabled { cursor: default }
+button:focus-visible { outline: 3px solid #ffdc7f; outline-offset: 5px }
+button:active:enabled { transform: scale(.96) }
+svg { width: 1.4em; height: 1.4em; flex: none; vertical-align: middle }
+header, .brand, nav, nav button, #close, .table, #hand, .team, .hero, .stats, .stats > *,
+#instruction, .diamonds, .eyebrow, #count, .rule {
+  display: flex;
+  align-items: center;
+}
+header {
+  justify-content: space-between;
+  padding: clamp(16px, 3.6svh, 44px) 4vw 0;
+}
+.brand {
+  gap: .38em;
+  font: 700 clamp(25px, 2.3vw, 40px)/1 var(--serif);
+  text-shadow: var(--shade);
+  letter-spacing: -.03em;
+}
+#triskel { color: var(--gold); filter: drop-shadow(0 1px 5px #0008) }
+nav { gap: clamp(8px, 1vw, 18px) }
+nav button, #close {
+  justify-content: center;
+  font-size: 15px;
+  width: 44px;
+  aspect-ratio: 1;
+  background: #142331ca;
+  color: #ffe6af;
+  border: 1px solid #dbbd7b99;
+  box-shadow: 0 3px 12px #05192240;
+  border-radius: 50%;
+}
+nav button:disabled { opacity: .46 }
+main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2svh 0 5svh;
+  flex: 1;
+}
+#location { text-align: center; text-shadow: var(--shade); margin-bottom: clamp(28px, 6svh, 80px) }
+.eyebrow {
+  justify-content: center;
+  gap: 1em;
+  text-transform: uppercase;
+  letter-spacing: .22em;
+  color: #ffda92;
+  font-size: clamp(12px, 1vw, 17px);
+}
+.eyebrow::before, .eyebrow::after {
+  content: '';
+  background: linear-gradient(90deg, transparent, var(--gold) 90%);
+  width: 5em;
+  height: 9px;
+  clip-path: polygon(0 44%, 85% 44%, 92% 0, 100% 50%, 92% 100%, 85% 56%, 0 56%);
+}
+.eyebrow::after { transform: rotate(180deg) }
+h1 {
+  font: 700 clamp(38px, min(4.3vw, 7svh), 78px)/1.1 var(--serif);
+  margin: 7px 0 0;
+  letter-spacing: -.022em;
+}
+.table { gap: calc(var(--gap) * 2.4) }
+#hand { gap: var(--gap) }
+.slot, #deck {
+  width: var(--card);
+  aspect-ratio: .675;
+  position: relative;
+  container-type: inline-size;
+  border-radius: calc(var(--card) * .063);
+}
+.slot {
+  background: #06242c55;
+  box-shadow: inset 0 0 0 1px #ffefa947, inset 0 1px 18px #01171c52;
+}
+.slot::before {
+  content: '✦';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #efcf846b;
+  font-size: 20cqw;
+}
+#deck { width: calc(var(--card) * .9); transform: rotate(-4deg); margin-right: .4vw }
+.back, #deck::before, #deck::after {
+  position: absolute;
+  content: '';
+  inset: 0;
+  border: 1px solid #e8c982;
+  border-radius: inherit;
+  background: #114644 url('/art/back.webp') center / 100% 100%;
+  box-shadow: 0 2px 1px #24170990, 0 4px #f4dbab, 0 5px #a38a64, 0 10px 24px #020e15aa;
+  transform: translate(-4%, 1%) rotate(-3deg);
+}
+#deck::after { transform: translate(-2%, .8%) rotate(-1deg) }
+.back { z-index: 1; transform: none; box-shadow: 0 2px 6px #07141577, 0 2px #cdb691 }
+#deck.empty .back, #deck.empty::before, #deck.empty::after { opacity: 0 }
+#deck.empty { box-shadow: inset 0 0 0 1px #ffe4a655; background: #09242966 }
+#deck:enabled { box-shadow: 0 0 30px #ffdc72bf }
+#count {
+  position: absolute;
+  z-index: 2;
+  bottom: -6%;
+  left: 50%;
+  transform: translateX(-50%) rotate(4deg);
+  gap: .5em;
+  border-radius: 2em;
+  padding: .5em 1.1em;
+  font-size: clamp(13px, 7.6cqw, 18px);
+  background: #0a2b2c;
+  box-shadow: 0 3px 7px #03171ba1;
+  color: #ffe5ad;
+  white-space: nowrap;
+  border: 1px solid #be9957;
+}
+#count svg { width: 1.2em; height: 1.2em }
+.card {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transform-style: preserve-3d;
+  touch-action: none;
+  cursor: grab;
+  -webkit-touch-callout: none;
+  transition: transform .18s ease-out;
+}
+.face, .reverse {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  pointer-events: none;
+}
+.reverse {
+  background: #19293a url('/art/back.webp') center / 100% 100%;
+  border: 1px solid #e1c383;
+  box-shadow: 0 2px #cbb182, 0 4px #a0805c, 0 14px 20px #021016a1;
+  transform: rotateY(180deg);
+}
+.face {
+  background: radial-gradient(ellipse, #fff4d8 54%, #fceec9 72%, #edd29e);
+  box-shadow: 0 1px 0 1px #dfc087, 0 3px 0 1px #a27a45, 0 12px 20px #01101380, inset 0 0 4px 2px #fff3d0;
+  color: var(--ink);
+  text-align: center;
+  user-select: none;
+  font-family: var(--serif);
+  -webkit-user-select: none;
+}
+.monster { --ink: #213345 }
+.weapon { --ink: #275b73 }
+.heal { --ink: #346f4a }
+.face::before {
+  content: '';
+  position: absolute;
+  inset: 3.3cqw;
+  border: 1px solid #bb9550bb;
+  border-radius: 4cqw;
+  pointer-events: none;
+}
+.card img {
+  position: absolute;
+  width: 78%;
+  left: 11%;
+  top: 17%;
+  mix-blend-mode: darken;
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, black 3%, black 97%, transparent), linear-gradient(90deg, transparent, black 4%, black 96%, transparent);
+  mask-composite: intersect;
+}
+.card .rank, .card .suit { position: absolute; top: 6.5cqw }
+.rank { font: 700 19cqw/.94 var(--serif); left: 9cqw }
+.card strong, .card small { position: absolute; left: 0; width: 100%; line-height: 1.05 }
+.card strong { bottom: 12.5%; font-size: 9.6cqw; padding-inline: 5%; height: 2.2em; display: grid; align-items: center; text-wrap: balance; color: #32271e; letter-spacing: -.02em }
+.card small {
+  bottom: 6.5%;
+  font: 700 5.3cqw/1 'Open Sans', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1cqw;
+}
+.card small::before, .card small::after {
+  content: '';
+  height: 1px;
+  width: 9cqw;
+  background: currentColor;
+  opacity: .65;
+}
+.prompt {
+  height: clamp(94px, 15svh, 165px);
+  display: grid;
+  align-content: center;
+  text-align: center;
+  padding-top: 1.2em;
+  text-shadow: var(--shade);
+}
+#instruction {
+  justify-content: center;
+  gap: .85em;
+  font: 600 clamp(21px, 1.8vw, 32px)/1.3 var(--serif);
+  min-height: 48px;
+}
+.diamonds { gap: .42em }
+.diamonds i {
+  display: block;
+  width: .44em;
+  aspect-ratio: 1;
+  border: 1.5px solid var(--gold);
+  transform: rotate(45deg);
+  box-shadow: 0 1px 6px #0b1c21;
+}
+.diamonds .lit { background: var(--gold) }
+#message { font-size: clamp(14px, 1.1vw, 19px); color: #ffe1a3; min-height: 1.55em }
+.team {
+  border-radius: 100px;
+  background: linear-gradient(#283c4df5, #111e2af7);
+  border: 1px solid #c9aa6eab;
+  box-shadow: 0 10px 32px #0005, inset 0 0 0 4px #142331, inset 0 0 0 5px #e0ba6c40;
+  padding: 10px;
+  justify-content: space-between;
+  width: clamp(690px, 57vw, 1020px);
+}
+.hero {
+  border-radius: 60px;
+  text-align: left;
+  gap: clamp(10px, 1.1vw, 18px);
+  padding: 3px;
+  width: 29%;
+  position: relative;
+}
+.hero:last-child { flex-direction: row-reverse; text-align: right }
+.hero img {
+  width: clamp(66px, min(6.6vw, 9.5svh), 102px);
+  border-radius: 30%;
+}
+.hero.armed img { box-shadow: 0 0 16px #f6d891 }
+.team b { display: block; font: 700 clamp(22px, 1.92vw, 33px)/1.1 var(--serif) }
+.team small { font-size: clamp(13px, 1vw, 17px); color: var(--gold) }
+.hero small { display: block; margin-top: .25em }
+.hero:enabled small::after { content: ' ›'; font-size: 1.1em }
+.stats {
+  width: 42%;
+  justify-content: space-evenly;
+  border-inline: 1px solid #c9aa6e66;
+}
+.stats > * { gap: clamp(6px, .7vw, 14px) }
+.stats small { display: block; color: #ebdcba; line-height: 1.3 }
+.stats svg { width: clamp(30px, 2.6vw, 52px); height: auto; filter: drop-shadow(0 2px 2px #082124) }
+#life svg { color: #f27361 }
+#guard svg { color: #75b8d2 }
+.stats em { font: 600 .68em var(--serif); color: #e0d9bd }
+dialog {
+  width: min(92vw, 460px);
+  max-height: 90svh;
+  padding: 32px;
+  background: linear-gradient(145deg, #293e50, #142331);
+  color: #fff4d8;
+  border: 1px solid #d6b378;
+  border-radius: 24px;
+  line-height: 1.55;
+  box-shadow: inset 0 0 0 5px #05171957, 0 12px 100px #020f14;
+}
+dialog::backdrop { background: #00131bcc; backdrop-filter: blur(5px) }
+dialog h2 { font: 700 30px/1.1 var(--serif); margin: 0 34px 20px 0 }
+dialog p { font-size: 15px; color: #f5ecd4 }
+dialog b, .rule svg { color: var(--gold) }
+.rule { align-items: flex-start; gap: 14px }
+#close { position: absolute; top: 17px; right: 17px; width: 35px }
+.primary {
+  background: linear-gradient(#ffe4aa, #edbe70);
+  color: #12282a;
+  border-radius: 28px;
+  box-shadow: 0 3px 0 #976e3e, 0 7px 18px #04191b77;
+  padding: .6em 1.5em;
+  font: 700 19px/1.1 var(--serif);
+}
+.primary svg { width: 1em; height: 1em; margin-left: .4em }
+dialog .primary { width: 100%; margin-top: 8px }
+#update-now { margin: 1em auto 0; text-decoration: underline }
+.card.selected .face {
+  box-shadow: 0 0 0 3px #ffc656, 0 4px 22px #ffbc4788;
+}
+@media (hover: hover) {
+  nav button:enabled:hover, #close:hover, .hero:enabled:hover { background: #d3a85526; color: #ffe7b5 }
+  .hero:enabled:hover img { box-shadow: 0 0 14px #f6d891ac }
+  .card:enabled:hover:not(.face-down), .card:focus-visible:not(.face-down) { transform: translateY(-5%) rotate(-1deg) }
+  .card:enabled:hover .face, .card:focus-visible .face {
+    box-shadow: 0 0 0 2px #ffdb8d, 0 0 26px #ffc55877, 0 20px 30px #01151b99;
+  }
+  .primary:hover { background: #ffe8b5 }
+  #deck:enabled:hover { transform: rotate(0) translateY(-3%) }
+}
+@media (max-aspect-ratio: 1/1), (max-width: 760px) and (orientation: portrait) {
+  :root { --card: min(39vw, 18.9svh, 225px); --gap: min(3.5vw, 1.8svh) }
+  #landscape img { object-position: 74% center }
+  header { padding: max(env(safe-area-inset-top), 14px) 4vw 0 }
+  .brand { font-size: clamp(17px, 5vw, 30px); gap: .22em }
+  nav { gap: 1.2vw }
+  nav button { width: clamp(30px, 8.5vw, 42px); font-size: clamp(12px, 3.2vw, 15px) }
+  main { padding: 1.6svh 0 max(2.4svh, env(safe-area-inset-bottom)) }
+  .eyebrow { font-size: clamp(10px, 2.6vw, 14px) }
+  h1 { font-size: clamp(26px, 7.3vw, 48px); margin-top: 4px }
+  .table { position: relative; flex-direction: column; gap: 0 }
+  #hand { display: grid; grid-template-columns: repeat(2, 1fr) }
+  #deck {
+    position: absolute;
+    z-index: 1;
+    top: 100%;
+    left: 0;
+    height: clamp(34px, 5svh, 55px);
+    width: auto;
+    margin-top: 1.8svh;
+  }
+  #deck.empty { box-shadow: none; background: none }
+  #count { font-size: 11px; left: 100%; top: 55%; bottom: auto; padding: 0 .45em; line-height: 1.7 }
+  #count svg { display: none }
+  .prompt { width: 100%; height: 10.8svh; min-height: 68px; padding: .5em 0 0 19vw }
+  #instruction { min-height: 36px; font-size: clamp(16px, 4.5vw, 23px); gap: .6em }
+  #message { font-size: clamp(12px, 3.1vw, 16px); min-height: 1.45em }
+  .prompt .primary { padding: .7em 1em; font-size: clamp(14px, 3.7vw, 19px); max-width: 74vw }
+  .team { width: min(95vw, 590px); padding: 9px 5px; border-radius: 30px }
+  .hero, .hero:last-child { flex-direction: column; text-align: center; gap: 7px; width: 25% }
+  .hero img { width: clamp(42px, 6.6svh, 75px) }
+  .hero small { margin: 0; white-space: normal }
+  .team b { font-size: clamp(18px, 4.6vw, 25px) }
+  .team small { font-size: clamp(11px, 2.9vw, 15px) }
+  .stats { width: 50%; text-align: center }
+  .stats > * { flex-direction: column; gap: 3px }
+  .stats svg { width: clamp(24px, 7vw, 40px) }
+  .stats b { font-size: clamp(21px, 6vw, 29px) }
+  .stats em { font-size: .73em }
+  dialog { padding: 26px 20px }
+  dialog h2 { font-size: 25px }
+}
+@media (orientation: portrait) and (max-height: 785px) {
+  :root { --card: min(37vw, 18.4svh) }
+  .hero img { width: 38px }
+  .team { padding: 5px }
+  .team small { font-size: 10px }
+  .prompt { min-height: 60px; height: 9.5svh }
+}
+@media (orientation: landscape) and (max-height: 610px) {
+  :root { --card: min(15vw, 27svh) }
+  header { padding: 9px 3vw 0 }
+  .brand { font-size: clamp(17px, 4.7svh, 24px) }
+  nav button { width: 32px; font-size: 12px }
+  main { padding: 0 0 2svh }
+  .eyebrow { font-size: 10px }
+  h1 { font-size: 5.9svh; margin-top: 2px }
+  .prompt { height: 16svh; padding-top: 1svh }
+  #instruction { font-size: 18px; min-height: 30px }
+  #message { font-size: 12px }
+  .prompt .primary { font-size: 14px }
+  .team { width: min(90vw, 580px); padding: 6px }
+  .team b { font-size: 18px }
+  .team small { font-size: 11px; margin: 0 }
+  .hero img { width: 10svh }
+  .stats svg { width: 22px }
+  #count { font-size: 11px; padding: .3em .6em }
+}
+@media (prefers-reduced-motion: reduce) {
+  button { transition: none }
+}
+@media (orientation: portrait) and (max-height: 690px) {
+  header { padding-top: 8px }
+  main { padding-block: 4px }
+  .team { padding: 3px }
+  .hero { gap: 5px }
+  .hero img { width: 33px }
+  .stats svg { width: 22px }
+  .stats b { font-size: 19px }
+  #deck { margin-top: 1.1svh }
+  .prompt { padding-top: 0 }
+}
+@media (orientation: portrait) and (max-height: 610px) {
+  :root { --card: min(36vw, 17.5svh) }
+}
+@media (orientation: landscape) and (max-width: 760px) {
+  .team { width: 94vw }
+  .brand { font-size: 16px }
+  nav { gap: 4px }
+  .hero img { width: 36px }
+  .hero { gap: 6px }
+  .stats > * { gap: 4px }
+  .stats svg { width: 19px }
+  .hero small, .stats small { font-size: 10px }
+  .team b { font-size: 16px }
+}
+@media (orientation: portrait) and (min-width: 500px) {
+  :root { --card: min(17.4svh, 225px) }
+  main { padding-block: 1svh }
+  .prompt { height: 9.5svh; padding-left: 12vw }
+  #deck { margin-top: 1.5svh }
+}
+@media (orientation: portrait) and (max-width: 360px) {
+  #deck { left: -7% }
+  #instruction { font-size: 15px }
+  #message { font-size: 11px }
+}
+
+/* The slot owns perspective, so both faces share a physical axis. */
+.slot { perspective: 1100px }
+.slot:has(.dragging, .leaving) { z-index: 6 }
+.card.face-down, .card.face-down:enabled:active { transform: rotateY(180deg); cursor: pointer }
+.card.face-down:hover { transform: translateY(-3%) rotateY(174deg) }
+.card.selected { transform: translateY(-3%) }
+.card.dragging:enabled, .card.dragging:enabled:hover:not(.face-down) {
+  transform: rotate(3deg) scale(1.055);
+  transition: none;
+  cursor: grabbing;
+}
+.dragging .face { box-shadow: 0 20px 36px #061724b0, 0 3px 0 #ffe1a3 }
+.leaving { pointer-events: none }
+.held .face { box-shadow: 0 0 0 2px var(--gold), 0 0 22px #ffc86c80, 0 4px 0 #dab97a }
+.kept {
+  display: none;
+  position: absolute;
+  top: 3.2cqw;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #263d4f;
+  border: 1px solid #b8975d;
+  padding: .25em .6em;
+  border-radius: 0 0 .7em .7em;
+  color: #ffe3a3;
+  font: 700 5.9cqw/1.1 'Open Sans', sans-serif;
+}
+.held .kept { display: block }
+.team { transition: box-shadow .22s }
+.team.target { box-shadow: 0 0 0 2px var(--gold), 0 0 20px #ffe0aa65 }
+.team.ready { box-shadow: 0 0 0 3px #ffd17a, 0 0 32px #ffdc79ef, inset 0 0 25px #ffc96844 }
+.hero span { min-width: 0 }
+.hero b { font-size: clamp(18px, 1.7vw, 29px) }
+.stats > * { position: relative }
+.gain::after, .cost::after {
+  position: absolute;
+  content: attr(data-delta);
+  top: -1.65em;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #122734;
+  border: 1px solid currentColor;
+  font-weight: 700;
+  font-size: clamp(13px, 1.1vw, 19px);
+  line-height: 1.3;
+  border-radius: 2em;
+  padding: 0 .6em;
+  color: #a4e7b5;
+}
+.cost::after { color: #ffa892 }
+#message { line-height: 1.5 }
+#guard small, #life small { font-weight: 600 }
+dialog label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  min-height: 38px;
+  gap: 12px;
+}
+dialog input { width: 20px; height: 20px; accent-color: var(--gold); flex-shrink: 0 }
+dialog select {
+  color: #fff4d8;
+  background: #111e2a;
+  border: 1px solid #cda86d;
+  border-radius: 8px;
+  font: inherit;
+  padding: 5px;
+}
+dialog footer { font-size: 12px; text-align: center; color: #c6cfd0; margin-top: 20px }
+dialog footer button { font-size: 15px; color: var(--gold); text-decoration: underline; margin-bottom: 12px }
+#back { color: var(--gold); margin-bottom: 8px }
+#back svg { width: 1.1em }
+.ending { width: 100%; aspect-ratio: 2.45; object-fit: cover; object-position: center top; border-radius: 14px }
+@media (orientation: portrait) {
+  .hero b { font-size: clamp(15px, 4vw, 24px) }
+  .gain::after, .cost::after { top: -.35em; left: 83%; padding-inline: .35em }
+  .prompt { padding-right: 1vw }
+  .card small { font-size: max(5.5cqw, 8px); letter-spacing: .08em }
+  .card small::before, .card small::after { width: 5cqw }
+  .kept { font-size: max(6cqw, 9px) }
+}
+@media (orientation: landscape) and (max-height: 610px) {
+  .hero b { font-size: 16px }
+  .gain::after, .cost::after { top: -1em; left: 5% }
+  .card small { font-size: max(5.3cqw, 7px); letter-spacing: .06em }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important }
+}
+.reduce *, .reduce *::before, .reduce *::after { transition: none !important }
+
+[hidden] { display: none !important }
+.home {
+  background: #0c202a url('/art/splash-wide.webp') center / cover no-repeat;
+}
+.home .brand { display: none }
+.home header { justify-content: flex-end }
+#welcome {
+  width: 48%;
+  margin: auto 0;
+  padding-bottom: 5svh;
+  text-align: center;
+  text-shadow: var(--shade);
+}
+#welcome h1 {
+  font-size: min(9vw, 15svh);
+  line-height: .9;
+  margin: .2em 0 .45em;
+}
+#welcome .primary {
+  padding: .65em 2.35em;
+  font-size: clamp(20px, 2vw, 32px);
+  outline: 1px solid #ffe4a0b0;
+  outline-offset: 5px;
+}
+.choosing { background: #132635 }
+.choosing #landscape { background: linear-gradient(#0e2030a6,#081b28df),url('/art/coast.webp') center / cover }
+.choosing #landscape img { display: none }
+#choose { text-align: center; margin: auto; padding: 1svh 0 2svh }
+#choose h1 { text-shadow: var(--shade); font-size: min(5.8svh, 6.8vw); margin: 0 0 .45em }
+#classes {
+  display: grid;
+  width: min(92vw, 137svh, 1250px);
+  grid-template-columns: repeat(3, 1fr);
+  gap: min(1.3vw, 1.8svh);
+}
+#classes button {
+  min-width: 0;
+  padding: 1.5svh .5em;
+  border-radius: 20px;
+  background: radial-gradient(ellipse at 50% 40%,#4c6875,#1e3547 65%,#152636);
+  border: 1px solid #ffd589a6;
+  box-shadow: inset 0 0 0 4px #11243380, 0 6px 12px #00172155;
+}
+#classes button:is(:hover,:focus-visible) {
+  transform: translateY(-3px);
+  border-color: #ffda95;
+  box-shadow: 0 0 0 2px #ffda95, 0 8px 26px #0005;
+}
+#classes span { display: flex; justify-content: center }
+#classes img { width: min(50%, 21svh); filter: drop-shadow(0 4px 5px #07111759) }
+#classes b { display: block; font: 700 clamp(19px, 3.3svh, 34px)/1.3 var(--serif) }
+#classes em { font: 700 .7em 'Open Sans'; margin-left: .35em; color: #ffb09c }
+#classes small { font-size: clamp(12px, 1.6svh, 17px); color: #f3d9a8 }
+#cancel { padding: .6em 2em; margin-top: .5em; text-decoration: underline; text-underline-offset: .3em }
+#location { position: relative; width: min(90vw, 1500px) }
+#tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: absolute;
+  inset: auto 0 0;
+  pointer-events: none;
+  font-size: clamp(14px,1.15vw,20px);
+}
+#role, #flee, #effects:not(:empty) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45em;
+  padding: 0 1em;
+  height: 2.7em;
+  pointer-events: auto;
+  background: #102333e8;
+  border: 1px solid #d5b87eaa;
+  border-radius: 30px;
+  color: #ffe1a3;
+}
+#role img { width: 2em; height: 2em }
+#flee { min-width: 6em; background: #193e43 }
+#flee:enabled:hover { background: #285d64 }
+#flee:disabled { opacity: .6 }
+#effects:not(:empty) {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + .5em);
+  transform: translateX(-50%);
+  font-size: .86em;
+  height: 2em;
+  white-space: nowrap;
+}
+#guard { display: flex; align-items: center; border-radius: 10px; text-align: left; padding: 3px }
+#guard:enabled { background: #45748566; box-shadow: 0 0 0 1px #99bfc455 }
+#guard[aria-pressed=true] { box-shadow: 0 0 0 2px var(--gold) }
+#guard img { width: clamp(34px,3.8vw,60px); background: #ffedc5; border-radius: 50% }
+#guard b { white-space: nowrap }
+.hero:disabled:not(.armed) small { color: #c1cace }
+.power { display: block; margin: auto; width: 35% }
+.relic { --ink: #843e68 }
+.card .suit { right: 8cqw; font: 18cqw/.96 Georgia, serif }
+.card:not(.monster) :is(.suit,.rank) { color: #ad3633 }
+.card.substitute .face { box-shadow: 0 0 0 4px #cb99fb, 0 10px 24px #55287885 }
+.card.substitute { transform: translateY(-5%) }
+@media (orientation: portrait) {
+  .home { background-image: url('/art/splash.webp') }
+  #welcome { width: 100%; margin: 1svh 0 auto; padding: 0 }
+  #welcome h1 { font-size: min(14vw,7.8svh); margin: .1em 0 .35em }
+  #welcome .primary { font-size: 2.35svh; padding-block: .45em }
+  #classes { grid-template-columns: repeat(2, 1fr); gap: 1.2svh }
+  #classes button { padding: .7svh 4px; border-radius: 14px }
+  #classes img { width: min(49%, 15svh) }
+  #classes b { font-size: min(5.1vw,3svh) }
+  #classes small { display: block; font-size: clamp(10px,1.45svh,14px); line-height: 1.25 }
+  #location { margin-bottom: 1.25svh }
+  #tools { position: relative; margin-top: .6svh; font-size: clamp(11px,1.5svh,16px) }
+  #role, #flee { padding: 0 .7em; height: 2.35em; min-width: 0 }
+  #role img { width: 1.7em; height: 1.7em }
+  #effects:not(:empty) { position: static; transform: none; white-space: normal; border: none; padding: 0 .5em; max-width: 48% }
+  :root { --card: min(38vw, 17.45svh, 225px) }
+  #guard { flex-direction: column; text-align: center }
+  #guard img { width: min(8vw,4svh) }
+  #guard b { font-size: min(5.5vw,3svh) }
+  #message { line-height: 1.18; text-wrap: balance }
+  #count { left: 90%; font-size: 10px }
+  .prompt { padding-left: 21vw }
+}
+@media (orientation: portrait) and (max-height: 720px) {
+  :root { --card: min(35vw,16.3svh) }
+  #classes img { width: 12svh }
+  #location h1 { font-size: 4svh }
+  #count { font-size: 9px }
+  #message { font-size: 11px }
+  .card small { letter-spacing: 0; font-size: max(7px, 6cqw) }
+  .card small::before, .card small::after { width: 3cqw }
+}
+@media (orientation: landscape) and (max-height: 610px) {
+  #classes { width: min(93vw,155svh) }
+  #classes button { padding: .6svh .25em; border-radius: 12px }
+  #classes img { width: 15svh }
+  #classes b { font-size: 4.2svh }
+  #classes small { display: block; font-size: 10px; line-height: 1.1 }
+  #cancel { font-size: 12px; margin: 0 }
+  #tools { font-size: 11px; bottom: -.6em }
+  #role, #flee { height: 2.35em; padding-inline: .5em }
+  #effects:not(:empty) { top: 100%; font-size: 10px }
+  #guard img { width: 27px }
+  #guard { gap: 2px; padding: 1px }
+  #guard small { font-size: 10px }
+  #location { margin: -4svh 0 5svh }
+  :root { --card: min(15vw, 25svh) }
+}
+.card:not(.held) .face::after {
+  content: '';
+  position: absolute;
+  width: 31%;
+  height: 4cqw;
+  left: 34.5%;
+  top: 9%;
+  background: linear-gradient(90deg, transparent, #b37a2c, transparent);
+  clip-path: polygon(0 45%,44% 45%,50% 0,56% 45%,100% 45%,100% 55%,56% 55%,50% 100%,44% 55%,0 55%);
+}
+.returning {
+  position: fixed;
+  pointer-events: none;
+  z-index: 8;
+  container-type: inline-size;
+  perspective: 1100px;
+  border-radius: calc(var(--card) * .063);
+}
+.final-pair { display: flex; justify-content: center; margin-top: -18%; position: relative }
+.final-pair img { width: 30%; filter: drop-shadow(0 3px 4px #07111777) }
+.final-pair + p { text-align: center }

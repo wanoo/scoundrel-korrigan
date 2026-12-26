@@ -1,0 +1,48 @@
+# Solitaire Korrigan
+
+A solo card game for the browser, proposed for Travelling Korrigan. Guide two korrigans across Brittany and light the beacon. The game is available in English, French and Spanish. It runs offline after the first visit and saves progress on the device. No account, advertising or analytics.
+
+## Run locally
+
+Use Node.js 22.14 or a newer LTS release and npm.
+
+```sh
+npm ci --ignore-scripts
+npm run dev
+```
+
+Open the local address printed by Vite. For an installable build, run `npm run build` then `npm run preview`. Deploy the contents of `dist/` over HTTPS. The service worker runs on localhost or HTTPS in the production build.
+
+## Play
+
+Choose a class for the pair. Each deal shuffles all 52 cards. Play three of the four visible cards in any order. The fourth keeps its place. Draw again until you reach the end. You can flee before playing the first card, returning all four to the bottom in order. Only the Cheat can flee twice in a row. The Fighter cannot flee.
+
+- Spades and clubs are monsters. They cost their value in health. Jack, queen, king and ace count as 11, 12, 13 and 14.
+- Diamonds from 2 to 10 replace your weapon. Its power reduces damage down to zero. The number after ≤ is the highest monster it can block. It starts at 14 and drops to one below each blocked monster. Tap the weapon to fight barehanded next time.
+- Hearts from 2 to 10 restore health. Only the first healing card in a round counts, even at full health.
+- Red jacks return the rest of the hand to the bottom. Red queens add 3 to the next heal. Red kings let you select a card and play another in its place. Red aces banish the next monster without using your weapon. Effects expire on the next deal.
+- Each companion can help once. The korrigan dodges one monster. The korrigane restores up to 3 health. The Berserker cannot heal.
+
+Play the last monster even if it is the only card left. A healing card left alone at the end adds its value to your remaining health. If you lose, subtract all surviving monsters' values from your final health, including any negative points.
+
+Click a card, drag it onto the pair or select it with the keyboard and press Enter. Tap twice on a touch screen. Return a dragged card outside the target to cancel. Use the curved arrow to undo. The help menu includes language, automatic turning and reduced motion.
+
+## Development
+
+- [Game rules](src/game.ts) are pure transitions shared by previews, play and replay. The local save `solitaire-korrigan:game-v2` stores the class, shuffled identifiers, actions and hidden cards. Preferences are stored separately.
+- [Card data](artwork/deck/deck.json) and [class data](artwork/duo/classes.json) include all three languages. The [portrait table](artwork/duo/class-reactions.json) maps class, character and expression to 96 WebP files.
+- [Motion](src/motion.ts), [expressions](src/faces.ts) and [audio](src/audio.ts) are independent of game progression. Six landscapes follow the number of resolved cards.
+- The game uses TypeScript, Vite, Workbox and [Korrigan Kit v0.3.0](https://github.com/TravellingKorrigan/korrigan-kit/tree/v0.3.0). The kit provides storage, localisation, installation, updates, build information and the content security policy.
+
+```sh
+npx playwright install chromium --only-shell
+npm run check
+```
+
+The check runs the Node tests, TypeScript, the production build and Chromium scenarios. Set `CHROMIUM_BIN` to an existing Chromium executable or `CAPTURES` to a directory for screenshots. The GitHub Actions workflow runs the same checks on pushes and pull requests.
+
+## Credits and review
+
+Card mechanics draw on [Scoundrel by Zach Gage and Kurt Bieg (2011)](http://stfj.net/art/2011/Scoundrel.pdf) and the classes and relics in [Scoundrel+](https://scoundrel-game.com/). The coastal journey, companion powers and illustration set belong to this proposal.
+
+The two characters are based on [Horacio Gonzalez’s illustration for Pebble Tide](https://github.com/TravellingKorrigan/travellingkorrigan-com/blob/73782d1aaa8582495ac41e5e45e128c2c631561f/img/games/pebble-tide/korrigans.webp). The artwork includes generated illustrations and adaptations of that reference. Please confirm the illustrations and permission to publish the characters with Horacio before release. [Third-party notices](public/NOTICE.txt) cover the kit, fonts and Workbox.

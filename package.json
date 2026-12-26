@@ -1,0 +1,30 @@
+{
+  "name": "solitaire-korrigan",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "start": "node server.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "check": "npm test && npm run build && npm run test:browser"
+  },
+  "dependencies": {
+    "@fontsource/alegreya": "^5.2.0",
+    "@fontsource/open-sans": "^5.3.1",
+    "@travellingkorrigan/kit": "https://codeload.github.com/TravellingKorrigan/korrigan-kit/tar.gz/refs/tags/v0.3.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.0",
+    "typescript": "~5.9.3",
+    "vite": "8.3.6",
+    "vite-plugin-pwa": "2.0.0"
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "peasant": {
+    "korrigan": {
+      "neutral": "art/duo/korrigan/reactions/neutral.webp",
+      "smile": "art/duo/korrigan/reactions/smile.webp",
+      "victory": "art/duo/korrigan/reactions/victory.webp",
+      "surprise": "art/duo/korrigan/reactions/surprise.webp",
+      "worry": "art/duo/korrigan/reactions/worry.webp",
+      "hurt": "art/duo/korrigan/reactions/hurt.webp",
+      "focus": "art/duo/korrigan/reactions/focus.webp",
+      "defeat": "art/duo/korrigan/reactions/defeat.webp"
+    },
+    "korrigane": {
+      "neutral": "art/duo/korrigane/reactions/neutral.webp",
+      "smile": "art/duo/korrigane/reactions/smile.webp",
+      "victory": "art/duo/korrigane/reactions/victory.webp",
+      "surprise": "art/duo/korrigane/reactions/surprise.webp",
+      "worry": "art/duo/korrigane/reactions/worry.webp",
+      "hurt": "art/duo/korrigane/reactions/hurt.webp",
+      "focus": "art/duo/korrigane/reactions/focus.webp",
+      "defeat": "art/duo/korrigane/reactions/defeat.webp"
+    }
+  },
+  "fighter": {
+    "korrigan": {
+      "neutral": "art/duo/korrigan/reactions/fighter/neutral.webp",
+      "smile": "art/duo/korrigan/reactions/fighter/smile.webp",
+      "victory": "art/duo/korrigan/reactions/fighter/victory.webp",
+      "surprise": "art/duo/korrigan/reactions/fighter/surprise.webp",
+      "worry": "art/duo/korrigan/reactions/fighter/worry.webp",
+      "hurt": "art/duo/korrigan/reactions/fighter/hurt.webp",
+      "focus": "art/duo/korrigan/reactions/fighter/focus.webp",
+      "defeat": "art/duo/korrigan/reactions/fighter/defeat.webp"
+    },
+    "korrigane": {
+      "neutral": "art/duo/korrigane/reactions/fighter/neutral.webp",
+      "smile": "art/duo/korrigane/reactions/fighter/smile.webp",
+      "victory": "art/duo/korrigane/reactions/fighter/victory.webp",
+      "surprise": "art/duo/korrigane/reactions/fighter/surprise.webp",
+      "worry": "art/duo/korrigane/reactions/fighter/worry.webp",
+      "hurt": "art/duo/korrigane/reactions/fighter/hurt.webp",
+      "focus": "art/duo/korrigane/reactions/fighter/focus.webp",
+      "defeat": "art/duo/korrigane/reactions/fighter/defeat.webp"
+    }
+  },
+  "rogue": {
+    "korrigan": {
+      "neutral": "art/duo/korrigan/reactions/rogue/neutral.webp",
+      "smile": "art/duo/korrigan/reactions/rogue/smile.webp",
+      "victory": "art/duo/korrigan/reactions/rogue/victory.webp",
+      "surprise": "art/duo/korrigan/reactions/rogue/surprise.webp",
+      "worry": "art/duo/korrigan/reactions/rogue/worry.webp",
+      "hurt": "art/duo/korrigan/reactions/rogue/hurt.webp",
+      "focus": "art/duo/korrigan/reactions/rogue/focus.webp",
+      "defeat": "art/duo/korrigan/reactions/rogue/defeat.webp"
+    },
+    "korrigane": {
+      "neutral": "art/duo/korrigane/reactions/rogue/neutral.webp",
+      "smile": "art/duo/korrigane/reactions/rogue/smile.webp",
+      "victory": "art/duo/korrigane/reactions/rogue/victory.webp",
+      "surprise": "art/duo/korrigane/reactions/rogue/surprise.webp",
+      "worry": "art/duo/korrigane/reactions/rogue/worry.webp",
+      "hurt": "art/duo/korrigane/reactions/rogue/hurt.webp",
+      "focus": "art/duo/korrigane/reactions/rogue/focus.webp",
+      "defeat": "art/duo/korrigane/reactions/rogue/defeat.webp"
+    }
+  },
+  "cleric": {
+    "korrigan": {
+      "neutral": "art/duo/korrigan/reactions/cleric/neutral.webp",
+      "smile": "art/duo/korrigan/reactions/cleric/smile.webp",
+      "victory": "art/duo/korrigan/reactions/cleric/victory.webp",
+      "surprise": "art/duo/korrigan/reactions/cleric/surprise.webp",
+      "worry": "art/duo/korrigan/reactions/cleric/worry.webp",
+      "hurt": "art/duo/korrigan/reactions/cleric/hurt.webp",
+      "focus": "art/duo/korrigan/reactions/cleric/focus.webp",
+      "defeat": "art/duo/korrigan/reactions/cleric/defeat.webp"
+    },
+    "korrigane": {
+      "neutral": "art/duo/korrigane/reactions/cleric/neutral.webp",
+      "smile": "art/duo/korrigane/reactions/cleric/smile.webp",
+      "victory": "art/duo/korrigane/reactions/cleric/victory.webp",
+      "surprise": "art/duo/korrigane/reactions/cleric/surprise.webp",
+      "worry": "art/duo/korrigane/reactions/cleric/worry.webp",
+      "hurt": "art/duo/korrigane/reactions/cleric/hurt.webp",
+      "focus": "art/duo/korrigane/reactions/cleric/focus.webp",
+      "defeat": "art/duo/korrigane/reactions/cleric/defeat.webp"
+    }
+  },
+  "berserker": {
+    "korrigan": {
+      "neutral": "art/duo/korrigan/reactions/berserker/neutral.webp",
+      "smile": "art/duo/korrigan/reactions/berserker/smile.webp",
+      "victory": "art/duo/korrigan/reactions/berserker/victory.webp",
+      "surprise": "art/duo/korrigan/reactions/berserker/surprise.webp",
+      "worry": "art/duo/korrigan/reactions/berserker/worry.webp",
+      "hurt": "art/duo/korrigan/reactions/berserker/hurt.webp",
+      "focus": "art/duo/korrigan/reactions/berserker/focus.webp",
+      "defeat": "art/duo/korrigan/reactions/berserker/defeat.webp"
+    },
+    "korrigane": {
+      "neutral": "art/duo/korrigane/reactions/berserker/neutral.webp",
+      "smile": "art/duo/korrigane/reactions/berserker/smile.webp",
+      "victory": "art/duo/korrigane/reactions/berserker/victory.webp",
+      "surprise": "art/duo/korrigane/reactions/berserker/surprise.webp",
+      "worry": "art/duo/korrigane/reactions/berserker/worry.webp",
+      "hurt": "art/duo/korrigane/reactions/berserker/hurt.webp",
+      "focus": "art/duo/korrigane/reactions/berserker/focus.webp",
+      "defeat": "art/duo/korrigane/reactions/berserker/defeat.webp"
+    }
+  },
+  "cheat": {
+    "korrigan": {
+      "neutral": "art/duo/korrigan/reactions/cheat/neutral.webp",
+      "smile": "art/duo/korrigan/reactions/cheat/smile.webp",
+      "victory": "art/duo/korrigan/reactions/cheat/victory.webp",
+      "surprise": "art/duo/korrigan/reactions/cheat/surprise.webp",
+      "worry": "art/duo/korrigan/reactions/cheat/worry.webp",
+      "hurt": "art/duo/korrigan/reactions/cheat/hurt.webp",
+      "focus": "art/duo/korrigan/reactions/cheat/focus.webp",
+      "defeat": "art/duo/korrigan/reactions/cheat/defeat.webp"
+    },
+    "korrigane": {
+      "neutral": "art/duo/korrigane/reactions/cheat/neutral.webp",
+      "smile": "art/duo/korrigane/reactions/cheat/smile.webp",
+      "victory": "art/duo/korrigane/reactions/cheat/victory.webp",
+      "surprise": "art/duo/korrigane/reactions/cheat/surprise.webp",
+      "worry": "art/duo/korrigane/reactions/cheat/worry.webp",
+      "hurt": "art/duo/korrigane/reactions/cheat/hurt.webp",
+      "focus": "art/duo/korrigane/reactions/cheat/focus.webp",
+      "defeat": "art/duo/korrigane/reactions/cheat/defeat.webp"
+    }
+  }
+}

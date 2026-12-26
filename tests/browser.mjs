@@ -1,0 +1,236 @@
+import assert from 'node:assert/strict'
+import { mkdir, readFile } from 'node:fs/promises'
+import { route, steps } from './journey.mjs'
+import { chromium } from 'playwright'
+import { createGameServer } from '@travellingkorrigan/kit/server'
+
+const server = createGameServer({ root: new URL('../dist/', import.meta.url), title: 'Solitaire Korrigan', counting: false })
+await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+const url = 'http://127.0.0.1:' + server.address().port + '/'
+const errors = []
+const captures = process.env.CAPTURES
+let browser
+
+async function open(options) {
+  const page = await browser.newPage({ locale: 'fr-FR', reducedMotion: 'reduce', ...options })
+  page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()) })
+  page.on('pageerror', err => errors.push(err.message))
+  page.on('request', req => {
+    if (!req.url().startsWith(url) && !req.url().startsWith('data:')) errors.push(req.url())
+  })
+  page.setDefaultTimeout(5000)
+  await page.goto(url)
+  await page.waitForSelector('#start')
+  await page.evaluate(() => document.fonts.ready)
+  return page
+}
+
+async function shot(page, name) {
+  if (!captures) return
+  await page.evaluate(async () => {
+    await Promise.all([...document.images].filter(img => img.src).map(img => img.decode()))
+    await Promise.all(document.getAnimations().map(anim => anim.finished.catch(() => {})))
+  })
+  await page.screenshot({ path: captures + '/' + name + '.jpg', quality: 91 })
+}
+
+const key = 'solitaire-korrigan:game-v2'
+const ids = JSON.parse(await readFile('artwork/deck/deck.json', 'utf8')).map(c => c.id)
+const opening = ['S9','D7','HA','H10','C4','H4','C8','DK','S10']
+const play = card => ({card})
+async function load(p, actions = [], first = opening, role = 'rogue') {
+  const order = [...first, ...ids.filter(id => !first.includes(id))]
+  await p.evaluate(([key, save]) => localStorage.setItem(key, JSON.stringify(save)), [key, { order, actions, role }])
+  await p.reload()
+  await p.waitForSelector('#step')
+}
+
+async function desktop() {
+  const p = await open({ viewport: { width: 1440, height: 900 } })
+  const card = id => p.locator('[data-id="' + id + '"]')
+  const click = selector => p.locator(selector).click()
+  await p.evaluate(async () => { await navigator.serviceWorker.ready })
+  await shot(p, '01-home')
+  await click('#start')
+  await shot(p, '02-classes')
+  assert.equal(await p.locator('[data-role]').count(), 6)
+  await click('[data-role=fighter]')
+  assert.ok(await p.isDisabled('#flee'))
+  assert.match(await p.innerText('#life'), /25/)
+  await click('#help')
+  await p.selectOption('#lang', 'es')
+  assert.match(await p.innerText('#location h1'), /páramo/)
+  await p.selectOption('#lang', 'en')
+  assert.match(await p.innerText('#role'), /Fighter/)
+  await p.selectOption('#lang', 'fr')
+  await click('#content .primary')
+  await click('#sound')
+  await load(p)
+  await shot(p, '03-plateau')
+  await card('S9').focus()
+  await p.keyboard.press('ArrowRight')
+  assert.equal(await p.evaluate(() => document.activeElement.dataset.id), 'D7')
+  await p.keyboard.press('Enter')
+  await card('S9').hover()
+  assert.match(await p.innerText('#message'), /maximum 8.*-1 vie/)
+  await click('#guard')
+  await card('S9').hover()
+  assert.match(await p.innerText('#message'), /-9 vie/)
+  await click('#guard')
+  await card('S9').click()
+  assert.match(await p.innerText('#life'), /16/)
+  assert.match(await p.getAttribute('#heal img','src'), /korrigane\/reactions\/rogue\/hurt/)
+  await p.context().setOffline(true)
+  await p.reload()
+  await p.waitForSelector('#step')
+  assert.equal(await p.locator('.card').count(), 2)
+  assert.match(await p.innerText('#life'), /16/)
+  await click('#undo')
+  assert.equal(await p.locator('.card').count(), 3)
+  await card('S9').click()
+  await card('HA').click()
+  await click('#deck')
+  assert.equal(await p.locator('.face-down').count(), 3)
+  assert.equal(await card('H10').locator('.kept').innerText(), 'Gardée')
+  await shot(p,'04-donne')
+  await p.locator('.face-down').first().click()
+  await p.reload()
+  await p.waitForSelector('.face-down')
+  assert.equal(await p.locator('.face-down').count(), 2)
+  await click('#instruction button')
+  assert.equal(await p.locator('.face-down').count(), 0)
+  await click('#dodge')
+  await click('#content .primary')
+  await card('C4').click()
+  assert.match(await p.innerText('#life'), /16/)
+  await click('#heal')
+  await click('#content .primary')
+  assert.match(await p.innerText('#life'), /17 \/ 17/)
+  await click('#restart')
+  await click('#content .primary')
+  await click('[data-role=cheat]')
+  await click('#flee')
+  await click('#instruction button')
+  assert.ok(await p.isEnabled('#flee'))
+  await click('#undo')
+  await load(p, [], ['HK','DA','SA','C8'])
+  await card('HK').click()
+  await card('C8').click()
+  await card('DA').click()
+  await card('SA').click()
+  assert.match(await p.innerText('#life'), /17/)
+  assert.equal(await p.locator('.card').count(), 1)
+  await load(p, [play('SA')], ['SA','CA','D3','DJ'])
+  await card('CA').click()
+  assert.match(await p.innerText('#modal-title'), /nuit/)
+  await click('#back')
+  assert.equal(await p.locator('dialog').isVisible(), false)
+  await load(p, steps.slice(0,-1), route, 'peasant')
+  await click('#deck')
+  assert.match(await p.innerText('#modal-title'), /phare/)
+  assert.match(await p.innerText('#content'), /\+8/)
+  assert.equal(await p.locator('.face-down').count(),0)
+  assert.equal(await p.getAttribute('#dodge img','data-face'),'victory')
+  await shot(p, '08-victoire')
+  await click('#back')
+  assert.ok(await p.isEnabled('#deck'))
+  await click('#deck')
+  await click('#content .primary')
+  await click('[data-role=berserker]')
+  assert.match(await p.innerText('#life'), /35/)
+  assert.ok(await p.isDisabled('#heal'))
+  await load(p, [], route, 'peasant')
+  await click('#help')
+  await click('#autoFlip')
+  await click('#content .primary')
+  for (const [i, step] of steps.entries()) {
+    if (i === 17 || i === 45) await shot(p, 'route-' + i)
+    if (step === 'draw') await click('#deck')
+    else {
+      if (step.insteadOf) await card(step.insteadOf).click()
+      await card(step.card).click()
+    }
+  }
+  assert.match(await p.innerText('#content'), /Score · 28/)
+  await p.close()
+  console.log('OK · classes, clavier, combat, langues, reprise hors ligne, pouvoirs, reliques et fins de partie')
+}
+
+async function gestures() {
+  const p = await open({ viewport: { width: 1280, height: 720 }, reducedMotion: 'no-preference' })
+  await load(p)
+  const card = p.locator('[data-id="D7"]')
+  await p.waitForFunction(() => document.getAnimations().every(a => a.playState === 'finished'))
+  await card.dragTo(p.locator('#location h1'))
+  assert.equal(await p.locator('.card:enabled').count(), 4)
+  await card.dragTo(p.locator('#guard'))
+  assert.equal(await p.locator('.card:enabled').count(), 3)
+  assert.match(await p.innerText('#guard'), /8 · ≤14/)
+  await p.click('#undo')
+  assert.equal(await p.locator('.card:enabled').count(), 4)
+  assert.equal(await p.locator('.leaving,.dragging,.target').count(), 0)
+  for (const id of ['D7','S9','HA']) await p.click('[data-id="' + id + '"]')
+  await p.click('#deck')
+  await p.locator('.face-down').first().click()
+  await p.click('#instruction button')
+  await p.waitForFunction(() => document.getAnimations().every(a => a.playState === 'finished'))
+  assert.equal(await p.locator('.card:enabled').count(), 4)
+  assert.equal(await p.locator('.held').count(), 1)
+  await p.click('#flee')
+  await p.waitForFunction(() => document.getAnimations().every(a => a.playState === 'finished'))
+  assert.equal(await p.locator('.returning').count(),0)
+  assert.equal(await p.locator('.face-down').count(),4)
+  await p.close()
+  console.log('OK · distribution, glissement annulé et validé, annulation pendant la collecte')
+}
+
+async function mobile() {
+  const p = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+  await shot(p, '05-home-mobile')
+  await p.tap('#start')
+  await shot(p, '06-classes-mobile')
+  await p.tap('[data-role=cleric]')
+  await load(p)
+  await shot(p, '07-mobile')
+  await p.tap('[data-id="D7"]')
+  assert.equal(await p.locator('.card:enabled').count(), 4)
+  await p.tap('#instruction button')
+  assert.equal(await p.locator('.card:enabled').count(), 3)
+  await p.tap('#undo')
+  await p.setViewportSize({ width: 320, height: 568 })
+  await load(p, [play('D10')], ['D10','SA','HK','H2'],'berserker')
+  await p.tap('[data-id="SA"]')
+  await shot(p, '09-preview')
+  await p.tap('[data-id="SA"]')
+  assert.match(await p.innerText('#life'),/31/)
+  await p.tap('#undo')
+  await p.tap('#help')
+  await p.selectOption('#lang','es')
+  await p.tap('#content .primary')
+  await shot(p, '10-spanish')
+  await p.tap('#help')
+  await p.selectOption('#lang','fr')
+  await p.tap('#content .primary')
+  await load(p)
+  for (const [width, height] of [[320,568], [375,667], [390,844], [412,915], [768,1024], [820,1180],
+    [1024,768], [640,360], [844,390], [1280,720]]) {
+    await p.setViewportSize({ width, height })
+    if (width === 320 || width === 640) await shot(p, 'screen-'+width)
+    const size = await p.evaluate(() => [document.body.scrollWidth, document.body.scrollHeight])
+    assert.deepEqual(size, [width, height])
+  }
+  await p.close()
+  console.log('OK · confirmation tactile et 10 formats d’écran')
+}
+
+try {
+  if (captures) await mkdir(captures, { recursive: true })
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_BIN })
+  await desktop()
+  await gestures()
+  await mobile()
+  assert.deepEqual(errors, [])
+} finally {
+  await browser?.close()
+  server.close()
+}
