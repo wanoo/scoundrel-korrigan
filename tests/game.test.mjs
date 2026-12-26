@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { findNetworkUse, translationGaps } from '@travellingkorrigan/kit/checks'
 import {
-  cards, classes, canFlee, deal, hiddenCards, ids, move, phase, power, remaining,
+  cards, classes, canFlee, deal, ids, move, phase, power, remaining,
   replay, score, stage, stages, start, visible
 } from '../src/game.ts'
 import { route, steps } from './journey.mjs'
@@ -43,9 +43,6 @@ test('après trois choix, le quatrième garde sa position et ses voisins sont re
   assert.equal(after.deck.length, 45)
   assert.equal(remaining(after), 49)
   assert.equal(after.healed,false)
-  const save = { hidden:[...after.hand,'S2','D4'] }
-  assert.deepEqual([...hiddenCards(after, save, false)], g.deck.slice(0,3))
-  assert.equal(hiddenCards(after, save, true).size, 0)
 })
 
 test('fuite ordonnée et restrictions du Guerrier et du Tricheur', () => {
@@ -85,18 +82,51 @@ test('un soin par étape, bonus de classe, plafond et interdiction du Berserker'
     assert.equal(g.life,life)
   }
   const full = initial('H10 S2 H3 C2')
-  assert.equal(run(full,'H10','S2','H3').life,18)
+  assert.equal(run(full,'H10','S2','H3').life,20)
   assert.equal(run(full,'S2','H10').life,20)
   assert.equal(run(initial('S2 H2 S3 D2','berserker'),'S2','heal').life,33)
 })
 
-test('les pouvoirs du duo ne coûtent aucune carte et ne servent qu’une fois', () => {
-  const g = run(initial('C8 C2 S5 H3'),'C8','heal','dodge','C2')
+test('seul le personnage choisi a son pouvoir et il ne coûte aucune carte', () => {
+  const opening = order(['C8','C2','S5','H3'])
+  const boy = run(start(opening,'peasant','korrigan'),'C8','heal','dodge','C2')
+  assert.equal(boy.life,12)
+  assert.equal(remaining(boy),50)
+  assert.equal(move(boy,'dodge'),boy)
+  const girl = run(start(opening,'peasant','korrigane'),'C8','heal','dodge','C2')
+  assert.equal(girl.life,13)
+  assert.equal(move(girl,'heal'),girl)
+  assert.equal(move(girl,'dodge'),girl)
+  const legacy = replay({role:'peasant',order:opening,actions:[{card:'C8'},'heal','dodge',{card:'C2'}]})
+  assert.equal(legacy.life,15)
+  assert.equal(legacy.hero,'korrigane')
+})
+
+test('un 2 brise seulement une arme utilisée, y compris pour le Voleur', () => {
+  for (const id of ['S2','C2']) {
+    const g = run(initial('D6 S2 C2 HA','rogue'),'D6')
+    const after = run(g,id)
+    assert.equal(after.limit,0)
+    assert.equal(after.weapon,null)
+    assert.equal(power(after),0)
+    assert.equal(after.life,17)
+    assert.equal(run(g,'HA',id).weapon,'D6')
+    assert.equal(run(g,'dodge',id).weapon,'D6')
+    assert.equal(run(g,{card:id,bare:true}).weapon,'D6')
+  }
+})
+
+test('tous les soins rendent leur valeur après une blessure, avec un seul soin effectif', () => {
+  for (let n=2; n<=10; n++) {
+    const g = initial('S10 H'+n+' C2 D3')
+    assert.equal(run(g,'S10','H'+n).life,10+n)
+  }
+  const g = run(initial('H3 S9 H4 D5'),'H3','S9','H4')
   assert.equal(g.life,15)
-  assert.equal(remaining(g),50)
-  assert.equal(move(g,'heal'),g)
-  assert.equal(move(g,'dodge'),g)
-  assert.equal(run(g,'S5').life,10)
+  assert.equal(run(initial('H3 S9 H4 D5 H2'),'H3','S9','H4','draw','H2').life,17)
+  const boosted = run(initial('HQ H2 S8 D3'),'HQ','H2')
+  assert.equal(boosted.healed,false)
+  assert.equal(boosted.boost,true)
 })
 
 for (const suit of ['H','D']) {

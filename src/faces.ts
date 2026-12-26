@@ -3,8 +3,8 @@ import reactions from '../artwork/duo/reactions.json'
 import { phase, type Game } from './game.ts'
 import { react } from './motion.ts'
 
-const heroes = ['korrigan', 'korrigane'] as const
-const images = Array.from(document.querySelectorAll<HTMLImageElement>('.hero img'))
+const image = document.querySelector<HTMLImageElement>('.hero img')!
+let hero: Game['hero']
 type Face = keyof typeof portraits.peasant.korrigan
 let costume: keyof typeof portraits
 let base: Face
@@ -14,14 +14,11 @@ let focus = false
 
 function paint() {
   const expression = temporary ?? (focus ? 'focus' : base)
-  heroes.forEach((hero, index) => {
-    const img = images[index]
-    const path = './' + portraits[costume][hero][expression]
-    if (path === img.getAttribute('src')) return
-    img.src = path
-    img.dataset.face = expression
-    if (temporary) react(img, temporary === 'hurt')
-  })
+  const path = './' + portraits[costume][hero][expression]
+  if (path === image.getAttribute('src')) return
+  image.src = path
+  image.dataset.face = expression
+  if (temporary) react(image, temporary === 'hurt')
 }
 
 export function previewFight(active: boolean) {
@@ -32,10 +29,10 @@ export function previewFight(active: boolean) {
 export function faces(g: Game, reaction?: Face, reset = false) {
   const mode = phase(g)
   const role = g.role.id as keyof typeof portraits
-  if (role !== costume) {
+  if (role !== costume || hero !== g.hero) {
+    hero = g.hero
     costume = role
-    for (const hero of heroes)
-      for (const path of Object.values(portraits[role][hero])) new Image().src = './' + path
+    for (const path of Object.values(portraits[role][hero])) new Image().src = './' + path
   }
   focus = false
   base = mode === 'won' ? 'victory' : mode === 'lost' ? 'defeat' :

@@ -23,9 +23,10 @@
       <div class="eyebrow" data-i18n="journey"></div>
       <h1>Solitaire<br>Korrigan</h1>
       <button class="primary" id="start" data-i18n="begin"></button>
+      <button class="lesson-link" data-tutorial data-i18n="tutorial"></button>
     </section>
     <section id="choose" hidden>
-      <h1 data-i18n="chooseRole"></h1>
+      <h1></h1>
       <div id="classes"></div>
       <button id="cancel" data-i18n="cancel"></button>
     </section>
@@ -44,22 +45,19 @@
         <div id="hand"></div>
       </section>
       <div class="prompt">
-        <div id="instruction"></div>
+        <div id="instruction" tabindex="-1"></div>
         <div id="message" aria-live="polite"></div>
       </div>
       <section class="team" data-i18n-label="team">
-        <button id="dodge" class="hero">
+        <button id="hero" class="hero">
           <img alt="" />
-          <span><b data-i18n="traveller"></b><small></small></span>
+          <span><b></b><small></small></span>
         </button>
         <div class="stats">
           <div id="life"></div>
           <button id="guard"></button>
         </div>
-        <button id="heal" class="hero">
-          <img alt="" />
-          <span><b data-i18n="herbalist"></b><small></small></span>
-        </button>
+        <span id="result" aria-live="polite"></span>
       </section>
     </main>
     <dialog aria-labelledby="modal-title">

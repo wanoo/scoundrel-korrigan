@@ -7,7 +7,9 @@ export type Card = typeof deck[number]
 export const cards: Record<string, Card> = Object.fromEntries(deck.map(c => [c.id, c]))
 export const ids = deck.map(c => c.id)
 export type Role = typeof classes[number]
+export type Hero = 'korrigan' | 'korrigane'
 export type Game = {
+  hero: Hero
   role: Role
   hand: (string | null)[]
   deck: string[]
@@ -24,7 +26,7 @@ export type Game = {
   exchange: boolean
 }
 export type Action = 'heal' | 'dodge' | 'draw' | 'flee' | { card: string, bare?: boolean, insteadOf?: string }
-export type Save = { role: string, order: string[], actions: Action[], hidden?: string[] }
+export type Save = { role: string, order: string[], actions: Action[], hero?: Hero }
 
 export function deal(random = Math.random) {
   const order = [...ids]
@@ -36,12 +38,12 @@ export function deal(random = Math.random) {
 }
 
 const room = { healed: false, boost: false, banish: false, exchange: false }
-export function start(order: string[], roleId: string): Game {
+export function start(order: string[], roleId: string, hero: Hero = 'korrigan'): Game {
   const role = classes.find(c => c.id === roleId)
-  if (!role || !Array.isArray(order) || order.length !== ids.length ||
+  if (!['korrigan', 'korrigane'].includes(hero) || !role || !Array.isArray(order) || order.length !== ids.length ||
       new Set(order).size !== ids.length || !order.every(id => ids.includes(id))) throw Error('Invalid deal')
   return {
-    ...room, role, life: role.maxHealth, weapon: null, limit: 0, dodge: 'ready',
+    ...room, hero, role, life: role.maxHealth, weapon: null, limit: 0, dodge: 'ready',
     heal: role.canHeal, fled: false, kept: null, hand: order.slice(0, 4), deck: order.slice(4)
   }
 }
@@ -87,9 +89,9 @@ export function move(g: Game, action: Action): Game {
   if (mode === 'draw' && action === 'draw') return refill(g, false)
   if (mode !== 'play') return g
   if (action === 'flee' && canFlee(g)) return refill(g, true)
-  if (action === 'heal' && g.heal && g.life < g.role.maxHealth)
+  if (action === 'heal' && g.hero === 'korrigane' && g.heal && g.life < g.role.maxHealth)
     return { ...g, life: Math.min(g.role.maxHealth, g.life + 3), heal: false }
-  if (action === 'dodge' && g.dodge === 'ready') return { ...g, dodge: 'armed' }
+  if (action === 'dodge' && g.hero === 'korrigan' && g.dodge === 'ready') return { ...g, dodge: 'armed' }
   if (!action || typeof action !== 'object' || typeof action.card !== 'string' || !g.hand.includes(action.card)) return g
   const { card: id, insteadOf, bare = false } = action
   const c = cards[id]
@@ -106,10 +108,14 @@ export function move(g: Game, action: Action): Game {
       else if (!bare && canBlock(g, c)) {
         next.life -= Math.max(0, value - power(g))
         next.limit = value - 1
+        if (next.limit < 2) {
+          next.weapon = null
+          next.limit = 0
+        }
       } else next.life -= value
       break
     case 'heal':
-      if (!g.healed && g.role.canHeal) {
+      if (!g.healed && g.role.canHeal && g.life < g.role.maxHealth) {
         next.life = Math.min(g.role.maxHealth, g.life + value + g.role.healCardBonus + (g.boost ? 3 : 0))
         next.healed = true
         next.boost = false
@@ -130,14 +136,13 @@ export function move(g: Game, action: Action): Game {
 
 export function replay(save: Save) {
   if (!Array.isArray(save.actions)) throw Error('Invalid history')
+  // Old saves had two powers. Honour previous uses while replaying their history.
+  const hero = save.hero ?? (save.actions.includes('heal') ? 'korrigane' : 'korrigan')
   return save.actions.reduce((game, action) => {
-    const next = move(game, action)
-    if (next === game) throw Error('Invalid action')
-    return next
-  }, start(save.order, save.role))
-}
-
-export function hiddenCards(g: Game, save: Save, autoFlip: boolean): Set<string> {
-  if (autoFlip || phase(g) !== 'play' || !Array.isArray(save.hidden)) return new Set()
-  return new Set(save.hidden.filter(id => id !== g.kept && visible(g).includes(id)))
+    const legacy = save.hero === undefined && (action === 'heal' || action === 'dodge')
+    const before: Game = legacy ? { ...game, hero: action === 'heal' ? 'korrigane' : 'korrigan' } : game
+    const next = move(before, action)
+    if (next === before) throw Error('Invalid action')
+    return legacy ? { ...next, hero } : next
+  }, start(save.order, save.role, hero))
 }

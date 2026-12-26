@@ -7,15 +7,17 @@ import { applyStrings } from '@travellingkorrigan/kit/i18n'
 import { setupUpdates } from '@travellingkorrigan/kit/updates'
 import { registerSW } from 'virtual:pwa-register'
 import {
-  cards, classes, deal, hiddenCards, move, phase, remaining, replay, stage, power, score,
+  cards, classes, deal, type Hero, move, phase, remaining, replay, stage, power, score,
   visible, stages, canFlee, canBlock, type Action, type Game, type Save
 } from './game.ts'
+import { cardButton, nameOf, rankOf } from './card.ts'
+import { tutorial } from './tutorial.ts'
 import { faces, previewFight } from './faces.ts'
 import { icon, triskel } from './icons.ts'
 import { chime, rustle } from './audio.ts'
 import { i18n, settings, store, t } from './preferences.ts'
 import { dialog, help, modal } from './dialogs.ts'
-import { collect, dealCard, draggable, flipCard, react, returnCards, setScene } from './motion.ts'
+import { collect, dealCard, draggable, react, returnCards, setScene } from './motion.ts'
 
 const $ = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!
 const deck = $<HTMLButtonElement>('#deck')
@@ -33,15 +35,13 @@ const slots = Array.from({ length: 4 }, () => {
 const key = 'game-v2'
 let save: Save
 let game: Game
-let hidden = new Set<string>()
+let chosen: Hero | undefined
+let drawTimer: number | undefined
+let result = ''
 let feedback = ''
 let selected: string | undefined
 let insteadOf: string | undefined
 let bare = false
-const suits: Record<string, string> = { spades: '♠', clubs: '♣', hearts: '♥', diamonds: '♦' }
-const nameOf = (id: string) => cards[id].name[i18n.getLang()]
-const rankOf = (rank: string) => i18n.getLang() === 'fr' ? ({ J: 'V', Q: 'D', K: 'R' }[rank] ?? rank) : rank
-
 function describe(before: Game, after: Game, action: Action) {
   if (action === 'draw' || action === 'flee') return ''
   if (action === 'dodge') return t('armed')
@@ -51,8 +51,9 @@ function describe(before: Game, after: Game, action: Action) {
   const c = cards[action.card]
   if (c.kind === 'weapon') return t('equip', { n: power(after) })
   if (c.kind === 'relic') return t(c.effect!)
-  if (c.kind === 'heal') return !before.role.canHeal || before.healed ? t('discard') :
-    delta ? life : t('maximum')
+  if (c.kind === 'heal') return !before.role.canHeal ? t('noHealing') :
+    before.healed ? t('discard') : delta ? life : t('maximum')
+  if (before.weapon && !after.weapon) return t('broken')
   if (before.banish) return t('banished')
   if (before.dodge === 'armed') return t('evaded')
   const combat = after.limit !== before.limit ? t('blocked', { n: after.limit }) : t('bare')
@@ -74,45 +75,47 @@ function showPreview(id?: string) {
   meter.classList.toggle('gain', diff > 0)
   meter.classList.toggle('cost', diff < 0)
   meter.dataset.delta = diff > 0 ? '+' + diff : String(diff)
-  previewFight(!!current && cards[current].kind === 'monster' && !hidden.size && phase(game) === 'play')
+  previewFight(!!current && cards[current].kind === 'monster' && phase(game) === 'play')
   message.textContent = action ? describe(game, next, action) : feedback
 }
 
 function play(action: Action) {
   const next = move(game, action)
-  if (next === game || hidden.size) return
-  const keyboard = document.activeElement?.matches('button:focus-visible')
+  if (next === game) return
+  const keyboard = document.activeElement?.matches('button:focus-visible, #instruction:focus')
   const old = game
   feedback = describe(old, next, action)
-  if (action === 'draw' || action === 'flee') {
-    if (!settings.autoFlip && phase(next) === 'play')
-      hidden = new Set(visible(next).filter(id => id !== next.kept))
-    if (action === 'flee') {
-      returnCards(deck)
-      slots.forEach(slot => slot.replaceChildren())
-    }
+  if (action === 'flee') {
+    returnCards(deck)
+    slots.forEach(slot => slot.replaceChildren())
   }
   if (typeof action === 'object') {
     const kind = cards[action.card].kind
-    const target = old.dodge !== next.dodge ? '#dodge' :
+    const target = old.dodge !== next.dodge ? '#hero' :
       kind === 'weapon' || old.limit !== next.limit ? '#guard' : kind === 'relic' ? '#role' : '#life'
     collect($<HTMLButtonElement>(`[data-id="${action.card}"]`), $(target))
     if (cards[action.card].effect === 'retreat') returnCards(deck)
     insteadOf = undefined
     if (kind === 'monster' || kind === 'weapon') bare = false
   }
+  if (action !== 'draw') {
+    const diff = next.life - old.life
+    result = diff ? t('points', { n: diff > 0 ? '+' + diff : diff }) :
+      old.weapon && !next.weapon ? t('broken') :
+      typeof action === 'object' && cards[action.card].kind === 'heal' ? feedback : ''
+  }
   save.actions.push(action)
   game = next
   const relic = typeof action === 'object' ? cards[action.card].kind === 'relic' :
-    (action === 'draw' || action === 'flee') && !hidden.size &&
+    (action === 'draw' || action === 'flee') &&
       visible(game).some(id => id !== game.kept && cards[id].kind === 'relic')
   faces(game, game.life < old.life ? 'hurt' : game.life > old.life ? 'smile' : relic ? 'surprise' : undefined)
   render(old, action === 'flee')
   const mode = phase(game)
   if (mode === 'won' || mode === 'lost') endGame(mode)
   if (keyboard && !dialog.open) {
-    const target = mode === 'draw' ? '#instruction button' : '.card:enabled'
-    $(target).focus({ preventScroll: true })
+    if (mode === 'draw') instruction.focus({ preventScroll: true })
+    else focusCard()
   }
   if (settings.sound) {
     if (action === 'draw' || action === 'flee') rustle(visible(game).length)
@@ -121,6 +124,16 @@ function play(action: Action) {
     else if (relic || game.life > old.life || typeof action === 'string') chime([494, 659])
     else rustle()
   }
+}
+
+function focusCard() {
+  const target = $<HTMLButtonElement>('#hand .card:enabled')
+  if (!target.inert) return target.focus({ preventScroll: true })
+  const previous = document.activeElement
+  target.getAnimations()[0]?.addEventListener('finish', () => {
+    if (target.isConnected && !dialog.open && document.activeElement === previous)
+      target.focus({ preventScroll: true })
+  }, { once: true })
 }
 
 function pick(id: string) {
@@ -132,37 +145,17 @@ function pick(id: string) {
   play(choose(id))
 }
 
-function reveal(ids: string[]) {
-  const keyboard = document.activeElement?.matches('button:focus-visible')
-  ids.forEach(id => hidden.delete(id))
-  feedback = ''
-  if (ids.some(id => cards[id].kind === 'relic')) faces(game, 'surprise')
-  render(game)
-  ids.forEach((id, i) => flipCard($(`[data-id="${id}"]`), i))
-  if (settings.sound) rustle(ids.length)
-  if (keyboard) $('.card:enabled').focus({ preventScroll: true })
-}
-
 function makeCard(id: string, position: number) {
-  const { kind, art, value, rank, suit, effect } = cards[id]
-  const button = document.createElement('button')
-  button.className = 'card ' + kind
+  const button = cardButton(id)
   button.dataset.id = id
-  button.innerHTML = `<span class="face">
-    <span class="rank">${rankOf(rank)}</span><span class="suit">${suits[suit]}</span>
-    <img alt="" src="./${art}" draggable="false">
-    <strong>${nameOf(id)}</strong><small>${effect ? t(effect + 'Label') : t(kind)}${kind === 'monster' && value! > 10 ? ' · ' + value : ''}</small>
-    <span class="kept">${t('kept')}</span>
-    </span><span class="reverse"></span>`
   const preview = () => {
-    if (!button.disabled && !hidden.size && !button.classList.contains('dragging')) showPreview(id)
+    if (!button.disabled && !button.classList.contains('dragging')) showPreview(id)
   }
   button.onfocus = preview
   button.onblur = () => showPreview()
   button.onpointerenter = e => { if (e.pointerType === 'mouse') preview() }
   button.onpointerleave = () => { if (!button.classList.contains('dragging')) showPreview() }
   button.onclick = event => {
-    if (hidden.has(id)) { reveal([id]); return }
     const touch = event.pointerType === 'touch' || (event.detail && matchMedia('(hover: none)').matches)
     if (touch && selected !== id) {
       selected = id
@@ -198,6 +191,7 @@ function makeCard(id: string, position: number) {
 
 function renderHand(old?: Game, fled = false) {
   const mode = phase(game)
+  const incoming = visible(game).filter(id => fled || !old || !old.hand.includes(id))
   let index = 0
   game.hand.forEach((id, i) => {
     const slot = slots[i]
@@ -207,24 +201,22 @@ function renderHand(old?: Game, fled = false) {
     }
     const existing = slot.querySelector<HTMLButtonElement>(`[data-id="${id}"]:not(.leaving)`)
     const button = existing ?? makeCard(id, i)
-    const down = hidden.has(id)
     const held = mode === 'draw' || game.kept === id
     button.classList.toggle('held', held)
-    button.classList.toggle('face-down', down)
     button.classList.toggle('substitute', insteadOf === id)
     button.classList.remove('selected')
-    button.disabled = mode !== 'play' || (hidden.size > 0 && !down)
+    button.disabled = mode !== 'play'
     const { rank, kind, value, suit } = cards[id]
     const label = [rankOf(rank), t(suit), nameOf(id), t(kind), value]
     if (held) label.push(t('keep'))
-    if (!button.disabled && !down) {
+    if (!button.disabled) {
       if (swapping() && (!insteadOf || insteadOf === id)) label.push(t(insteadOf ? 'cancel' : 'setAside'))
       else label.push(describe(game, move(game, choose(id)), choose(id)))
     }
-    button.setAttribute('aria-label', down ? t('flip', { n: i + 1 }) : label.filter(Boolean).join(', '))
+    button.setAttribute('aria-label', label.filter(Boolean).join(', '))
     if (!existing) {
       slot.replaceChildren(button)
-      if (fled || !old || !old.hand.includes(id)) dealCard(button, deck, index++, down, fled ? 310 : 0)
+      if (incoming.includes(id)) dealCard(button, deck, index++, incoming.length, fled ? 310 : 0)
     }
   })
 }
@@ -239,16 +231,12 @@ function promptButton(label: string, handler: () => void) {
 
 function renderPrompt() {
   const mode = phase(game)
-  if (hidden.size) {
-    promptButton(t(hidden.size === 1 ? 'flipLast' : 'flipAll'), () => reveal([...hidden]))
-    feedback = t('revealHint')
-  } else if (mode === 'draw') {
-    promptButton(t('next'), () => play('draw'))
-    instruction.firstElementChild!.insertAdjacentHTML('beforeend', icon('arrow'))
+  if (mode === 'draw') {
+    instruction.textContent = t('next') + '…'
     const held = visible(game)[0]
     feedback = held ? t('keep') + ' · ' + nameOf(held) : t('retreat')
   } else if (mode === 'lost' || mode === 'won') {
-    promptButton(t('replay'), selectClass)
+    promptButton(t('replay'), selectHero)
     feedback = t(mode) + ' · ' + t('score', { n: score(game) })
   } else if (selected !== undefined) {
     const id = selected
@@ -267,12 +255,13 @@ function renderPrompt() {
 
 function render(old?: Game, fled = false) {
   selected = undefined
-  save.hidden = [...hidden]
+  window.clearTimeout(drawTimer)
+  if (phase(game) === 'draw') drawTimer = window.setTimeout(() => play('draw'), 440)
   store.set(key, save)
   const mode = phase(game)
   const place = stage(game)
   const role = game.role
-  const ready = mode === 'play' && !hidden.size
+  const ready = mode === 'play'
   setScene(place)
   $('#step').textContent = t('stage', { n: mode === 'won' ? 0 : remaining(game) })
   $('#location h1').textContent = t(stages[place])
@@ -301,23 +290,24 @@ function render(old?: Game, fled = false) {
     <b>${power(game)}${game.weapon ? `<em> · ≤${game.limit}</em>` : ''}</b></span>`
   if (old && old.life !== game.life) react($('#life'), old.life > game.life)
   if (old && (old.weapon !== game.weapon || old.limit !== game.limit)) react(guard)
-  const dodge = $<HTMLButtonElement>('#dodge')
-  const heal = $<HTMLButtonElement>('#heal')
-  dodge.disabled = game.dodge !== 'ready' || !ready
-  heal.disabled = !game.heal || game.life === role.maxHealth || !ready
-  dodge.classList.toggle('armed', game.dodge === 'armed')
-  $('#dodge small').textContent = t({ ready: 'evade', armed: 'active', spent: 'spent' }[game.dodge])
-  $('#heal small').textContent = t(!role.canHeal ? 'forbidden' : !game.heal ? 'spent' : game.life === role.maxHealth ? 'full' : 'tea')
+  const hero = $<HTMLButtonElement>('#hero')
+  const dodges = game.hero === 'korrigan'
+  hero.disabled = !ready || (dodges ? game.dodge !== 'ready' : !game.heal || game.life === role.maxHealth)
+  hero.classList.toggle('armed', dodges && game.dodge === 'armed')
+  $('#hero b').textContent = t(dodges ? 'traveller' : 'herbalist')
+  $('#hero small').textContent = dodges ? t({ ready: 'evade', armed: 'active', spent: 'spent' }[game.dodge])
+    : t(!role.canHeal ? 'forbidden' : !game.heal ? 'spent' : game.life === role.maxHealth ? 'full' : 'tea')
+  $('#result').textContent = result || t(!role.canHeal ? 'noHealing' : game.healed ? 'used' : 'available')
+  $('#result').classList.toggle('restored', result.startsWith('+'))
   showPreview()
 }
 
 function endGame(mode: 'won' | 'lost') {
   modal(mode, `<img class="ending" src="./art/${mode}.webp" alt="">
-    <div class="final-pair">${Array.from(document.querySelectorAll<HTMLImageElement>('.hero img'),
-      img => `<img alt="" src="${img.getAttribute('src')}">`).join('')}</div>
+    <div class="final-hero"><img alt="" src="${$('#hero img').getAttribute('src')}"></div>
     <p>${t(mode + 'Body', { n: game.life, bonus: Math.abs(score(game) - game.life) })}</p>
     <h2>${t('score', { n: score(game) })}</h2>
-    <button id="back">${icon('undo')} ${t('undo')}</button>`, 'replay', selectClass)
+    <button id="back">${icon('undo')} ${t('undo')}</button>`, 'replay', selectHero)
   $('#back').onclick = () => { dialog.close(); undo.click() }
 }
 
@@ -329,27 +319,45 @@ function screen(view: 'home' | 'choosing' | 'playing') {
   undo.hidden = $('#restart').hidden = view !== 'playing'
 }
 
-function selectClass() {
+function selectHero() {
+  chosen = undefined
   screen('choosing')
-  const lang = i18n.getLang()
-  $('#classes').innerHTML = classes.map(c => `<button data-role="${c.id}">
-    <span><img src="./${c.art.korrigan}" alt=""><img src="./${c.art.korrigane}" alt=""></span>
-    <b>${c.name[lang]} <em>♥ ${c.maxHealth}</em></b>
-    <small>${c.description[lang]}</small></button>`).join('')
-  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-role]')) {
-    button.onclick = () => {
-      save = { role: button.dataset.role!, order: deal(), actions: [] }
-      game = replay(save)
-      hidden.clear()
-      screen('playing')
-      refresh(true)
-      if (settings.sound) rustle(4)
-    }
-  }
+  $('#choose h1').textContent = t('chooseHero')
+  $('#classes').innerHTML = (['korrigan', 'korrigane'] as const).map(hero => {
+    const dodge = hero === 'korrigan'
+    return `<button data-hero="${hero}">
+      <span><img src="./${classes[0].art[hero]}" alt=""></span>
+      <b>${t(dodge ? 'traveller' : 'herbalist')}</b>
+      <small>${t(dodge ? 'dodgeHint' : 'healHint')}</small></button>`
+  }).join('')
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-hero]'))
+    button.onclick = () => selectClass(button.dataset.hero as Hero)
   $('#cancel').onclick = () => {
     screen(game ? 'playing' : 'home')
     refresh()
   }
+  if (!dialog.open) $('[data-hero]').focus({ preventScroll: true })
+}
+
+function selectClass(hero: Hero) {
+  chosen = hero
+  $('#choose h1').textContent = t('chooseRole')
+  const lang = i18n.getLang()
+  $('#classes').innerHTML = classes.map(c => `<button data-role="${c.id}">
+    <span><img src="./${c.art[hero]}" alt=""></span>
+    <b>${c.name[lang]} <em>♥ ${c.maxHealth}</em></b>
+    <small>${c.description[lang]}</small></button>`).join('')
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-role]')) {
+    button.onclick = event => {
+      save = { hero, role: button.dataset.role!, order: deal(), actions: [] }
+      game = replay(save)
+      screen('playing')
+      refresh(true)
+      if (!event.detail) focusCard()
+      if (settings.sound) rustle(4)
+    }
+  }
+  $('#cancel').onclick = selectHero
   if (!dialog.open) $('[data-role]').focus({ preventScroll: true })
 }
 
@@ -365,9 +373,9 @@ function refresh(initial = false) {
   document.documentElement.classList.toggle('reduce', settings.reduce)
   applyStrings(t)
   soundIcon()
-  if (document.body.className === 'choosing') return selectClass()
+  if (document.body.className === 'choosing') return chosen ? selectClass(chosen) : selectHero()
   if (!game) return
-  if (settings.autoFlip) hidden.clear()
+  result = ''
   slots.forEach(slot => slot.replaceChildren())
   feedback = ''
   insteadOf = undefined
@@ -387,9 +395,10 @@ $('#sound').onclick = () => {
 undo.onclick = () => {
   document.querySelectorAll('.returning').forEach(el => el.remove())
   const old = game
+  if (save.actions.at(-1) === 'draw') save.actions.pop()
   save.actions.pop()
   game = replay(save)
-  hidden.clear()
+  result = ''
   insteadOf = undefined
   bare = false
   feedback = t('undone')
@@ -403,20 +412,24 @@ guard.onclick = () => {
   feedback = t(bare ? 'bare' : 'weapon')
   render(game)
 }
-$('#start').onclick = selectClass
-$('#restart').onclick = () => modal('restart', '<p>' + t('resetBody') + '</p>', 'resetButton', selectClass)
-$('#dodge').onclick = () => modal('dodgeTitle', '<img class="power" src="./art/dodge.webp" alt=""><p>' + t('dodgeBody') + '</p>', 'dodgeButton', () => play('dodge'))
-$('#heal').onclick = () => modal('healTitle',
-  '<img class="power" src="./art/heal.webp" alt=""><p>' + t('healBody', { from: game.life, to: Math.min(game.role.maxHealth, game.life + 3) }) + '</p>',
-  'healButton', () => play('heal'))
+$('#start').onclick = selectHero
+$('#restart').onclick = () => modal('restart', '<p>' + t('resetBody') + '</p>', 'resetButton', selectHero)
+$('#hero').onclick = () => {
+  const power = game.hero === 'korrigan' ? 'dodge' : 'heal'
+  const body = t(power + 'Body', { from: game.life, to: Math.min(game.role.maxHealth, game.life + 3) })
+  modal(power + 'Title', `<img class="power" src="./art/${power}.webp" alt=""><p>${body}</p>`,
+    power + 'Button', () => play(power))
+}
 $('#help').onclick = () => help(refresh)
+document.addEventListener('click', event => {
+  if (event.target instanceof Element && event.target.closest('[data-tutorial]')) tutorial()
+})
 function launch() {
   const saved = store.get<Save>(key)
   if (saved) {
     try {
       game = replay(saved)
       save = saved
-      hidden = hiddenCards(game, save, settings.autoFlip)
     } catch {
       // Invalid saves never overwrite language or accessibility preferences.
     }

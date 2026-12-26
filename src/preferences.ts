@@ -12,7 +12,6 @@ export const t = i18n.t
 const system = matchMedia('(prefers-reduced-motion: reduce)')
 export const settings = {
   sound: store.get('sound') !== false,
-  autoFlip: store.get('autoFlip') === true,
   reduce: store.get('reduce') === true
 }
 export function reduced() {

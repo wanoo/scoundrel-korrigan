@@ -24,24 +24,32 @@ function offset(from: DOMRect, to: DOMRect) {
   return `translate(${from.x + from.width / 2 - to.x - to.width / 2}px, ${from.y + from.height / 2 - to.y - to.height / 2}px)`
 }
 
-export function dealCard(card: HTMLElement, deck: HTMLElement, index: number, faceDown: boolean, delay = 0) {
+// All incoming cards land on their backs before the first one turns over.
+export function dealCard(card: HTMLElement, deck: HTMLElement, index: number, count: number, delay = 0) {
   if (reduced()) return
   const start = deck.getBoundingClientRect()
   const end = card.parentElement!.getBoundingClientRect()
-  const turn = faceDown ? 180 : 0
-  card.animate([
+  const travel = 335
+  const stagger = 75
+  const pause = (count - index - 1) * stagger + 50 + index * 52
+  const duration = travel + pause + 285
+  card.inert = true
+  const animation = card.animate([
     { transform: offset(start, end) + ` rotate(-5deg) rotateY(180deg) scale(${deck.offsetWidth / end.width})` },
-    { transform: 'translateY(-5%) rotate(2deg) rotateY(180deg)', offset: .48 },
-    { transform: `translateY(-2%) rotateY(${turn}deg) scale(1.025)`, offset: .88 },
-    { transform: `rotateY(${turn}deg)` }
-  ], { duration: 505, delay: delay + index * 105, fill: 'backwards', easing: 'cubic-bezier(.27,.64,.45,1)' })
+    { transform: 'translateY(-5%) rotate(2deg) rotateY(180deg)', offset: travel * .72 / duration },
+    { transform: 'rotateY(180deg)', offset: travel / duration },
+    { transform: 'rotateY(180deg)', offset: (travel + pause) / duration },
+    { transform: 'translateY(-4%) rotateY(90deg) scale(1.055)', offset: 1 - 140 / duration },
+    { transform: 'rotateY(0)' }
+  ], { duration, delay: delay + index * stagger, fill: 'backwards', easing: 'linear' })
+  animation.onfinish = animation.oncancel = () => { card.inert = false }
 }
 
 // Fly copies back to the pile so drawing or undoing immediately stays safe.
 export function returnCards(deck: HTMLElement) {
   if (reduced()) return
   const end = deck.getBoundingClientRect()
-  document.querySelectorAll<HTMLElement>('.card:not(.leaving)').forEach((card, index) => {
+  document.querySelectorAll<HTMLElement>('#hand .card:not(.leaving)').forEach((card, index) => {
     const from = card.parentElement!.getBoundingClientRect()
     const ghost = document.createElement('div')
     ghost.className = 'returning'
@@ -59,15 +67,6 @@ export function returnCards(deck: HTMLElement) {
       { transform: offset(end, from) + ` rotate(-4deg) rotateY(180deg) scale(${deck.offsetWidth / from.width})` }
     ], { duration: 350, delay: index * 40, easing: 'ease-in-out', fill: 'backwards' }).onfinish = () => ghost.remove()
   })
-}
-
-export function flipCard(card: HTMLElement, index: number) {
-  if (reduced()) return
-  card.animate([
-    { transform: 'rotateY(180deg)' },
-    { transform: 'translateY(-5%) rotateY(90deg) scale(1.06)' },
-    { transform: 'rotateY(0)' }
-  ], { duration: 330, delay: index * 75, fill: 'backwards', easing: 'ease-in-out' })
 }
 
 // Keep the real card in its slot until it has reached the affected counter.
@@ -107,7 +106,7 @@ export function draggable(card: HTMLButtonElement, hint: (label?: string) => voi
     hint()
   }
   card.onpointerdown = e => {
-    if (!e.isPrimary || e.button !== 0 || card.disabled || card.classList.contains('face-down')) return
+    if (!e.isPrimary || e.button !== 0 || card.disabled) return
     down = e
     moved = over = false
     card.setPointerCapture(e.pointerId)

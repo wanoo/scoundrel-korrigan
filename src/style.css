@@ -325,13 +325,10 @@ dialog b, .rule svg { color: var(--gold) }
 .primary svg { width: 1em; height: 1em; margin-left: .4em }
 dialog .primary { width: 100%; margin-top: 8px }
 #update-now { margin: 1em auto 0; text-decoration: underline }
-.card.selected .face {
-  box-shadow: 0 0 0 3px #ffc656, 0 4px 22px #ffbc4788;
-}
 @media (hover: hover) {
   nav button:enabled:hover, #close:hover, .hero:enabled:hover { background: #d3a85526; color: #ffe7b5 }
   .hero:enabled:hover img { box-shadow: 0 0 14px #f6d891ac }
-  .card:enabled:hover:not(.face-down), .card:focus-visible:not(.face-down) { transform: translateY(-5%) rotate(-1deg) }
+  .card:enabled:hover, .card:focus-visible { transform: translateY(-5%) rotate(-1deg) }
   .card:enabled:hover .face, .card:focus-visible .face {
     box-shadow: 0 0 0 2px #ffdb8d, 0 0 26px #ffc55877, 0 20px 30px #01151b99;
   }
@@ -449,10 +446,7 @@ dialog .primary { width: 100%; margin-top: 8px }
 /* The slot owns perspective, so both faces share a physical axis. */
 .slot { perspective: 1100px }
 .slot:has(.dragging, .leaving) { z-index: 6 }
-.card.face-down, .card.face-down:enabled:active { transform: rotateY(180deg); cursor: pointer }
-.card.face-down:hover { transform: translateY(-3%) rotateY(174deg) }
-.card.selected { transform: translateY(-3%) }
-.card.dragging:enabled, .card.dragging:enabled:hover:not(.face-down) {
+.card.dragging:enabled, .card.dragging:enabled:hover {
   transform: rotate(3deg) scale(1.055);
   transition: none;
   cursor: grabbing;
@@ -706,6 +700,89 @@ dialog footer button { font-size: 15px; color: var(--gold); text-decoration: und
   perspective: 1100px;
   border-radius: calc(var(--card) * .063);
 }
-.final-pair { display: flex; justify-content: center; margin-top: -18%; position: relative }
-.final-pair img { width: 30%; filter: drop-shadow(0 3px 4px #07111777) }
-.final-pair + p { text-align: center }
+.final-hero { display: flex; justify-content: center; margin-top: -18%; position: relative }
+.final-hero img { width: 30%; filter: drop-shadow(0 3px 4px #07111777) }
+.final-hero + p { text-align: center }
+
+/* A warm metal for hearts and a cool one for diamonds. */
+.relic {
+  --rim: #f9c552;
+  --line: #a36112;
+  --metal: #edac35;
+  --glint: #fff9b8;
+  --ink: #72400a;
+}
+.relic[data-suit="diamonds"] {
+  --rim: #e2efff;
+  --line: #51738a;
+  --metal: #91aabe;
+  --glint: #f3fcff;
+  --ink: #274c66;
+}
+.relic .face {
+  background:
+    radial-gradient(ellipse, #fff6db 33%, transparent 76%),
+    linear-gradient(122deg,var(--metal) 0%,var(--glint) 18%,var(--metal) 35%,var(--glint) 61%,var(--metal) 78%,var(--glint));
+  box-shadow: inset 0 0 0 2px var(--rim), inset 0 0 0 3px var(--line), 0 3px 0 var(--line), 0 9px 22px #041224aa;
+}
+.relic .face::before { border: 1.4cqw double var(--line); inset: 3cqw }
+.relic .face img { mix-blend-mode: multiply; border-radius: 22%; mask-image: radial-gradient(ellipse,black 59%, transparent 75%) }
+.relic:not(.held) .face::after {
+  background: var(--line);
+  height: 7cqw;
+  top: 8%;
+  clip-path: polygon(0 46%,38% 42%,50% 0,62% 42%,100% 46%,100% 54%,62% 58%,50% 100%,38% 58%,0 54%);
+}
+.relic .face small { background: var(--ink); color: #fff5d5; width: 85%; left: 7.5%; bottom: 4.7%; height: 9cqw; border-radius: 20px; letter-spacing: .05em }
+.relic .face small::before, .relic .face small::after { display: none }
+.slot:has(.selected, .card:focus-visible) { z-index: 4 }
+.card:is(.selected,:focus-visible):not(.leaving,.dragging) { transform: translateY(-3%) }
+.card:is(.selected,:focus-visible,.dragging):not(.leaving) .face {
+  outline: 3px solid #fff4ad;
+  box-shadow: 0 0 0 6px #ce8627,0 0 28px 8px #ffc431ad,0 16px 25px #081c2caa;
+}
+@media (hover: hover) {
+  #hand .card:enabled:hover:not(.dragging) { transform: translateY(-6%) scale(1.055) rotate(-1deg) }
+  #hand .card:enabled:hover .face { box-shadow: 0 0 0 3px #fff3ac, 0 0 0 6px #d1942c, 0 0 30px 6px #ffc841aa }
+}
+#classes:has([data-hero]) { grid-template-columns: repeat(2, 1fr); width: min(91vw,100svh,810px) }
+#classes [data-hero] { padding: clamp(14px, 2.4vw,36px) 2vw }
+#classes [data-hero] img { width: min(90%,31svh) }
+#classes [data-hero] small { display: block; margin: .55em auto 0; max-width: 24ch; line-height: 1.4 }
+#result { width: 25%; text-align: center; padding-inline: .5em; font-weight: 700; font-size: clamp(13px,1.18vw,19px); color: #ffe8ad }
+#result.restored { font-size: clamp(18px,2.1vw,30px); color: #a2edb8 }
+.lesson-link { display: block; margin: 1.5em auto .6em; color: #ffecbf; text-shadow: var(--shade); text-decoration: underline; text-underline-offset: .3em }
+#welcome .lesson-link { background: #0a2439bf; border-radius: 2em; padding: .5em 1.1em }
+dialog:has(#lesson) { width: min(94vw,860px) }
+#lesson { --card: min(18.5vw,160px,30svh) }
+.lesson-stats, .lesson-cards { display: flex; justify-content: center; align-items: center; gap: 1em }
+.lesson-stats { background: #0f2335; padding: .55em; border-radius: 1em; margin: 0 auto 2em }
+.lesson-cards { gap: min(1.8vw,22px) }
+.lesson-cards .card.selected { transform: none }
+.lesson-cards button:disabled { opacity: .7 }
+#lesson p { text-align: center; margin: 1.6em auto .7em; max-width: 60ch }
+#lesson h3 { text-align: center; font: 700 1.6em var(--serif) }
+@media (orientation: portrait) {
+  #welcome .lesson-link { margin: 1em auto 0; font-size: clamp(12px,1.75svh,17px) }
+  #classes [data-role] img { width: min(65%, 14svh) }
+  #result { font-size: clamp(10px,2.9vw,15px); padding: 2px }
+  #result.restored { font-size: 4.5vw }
+}
+@media (max-width: 560px) {
+  #lesson { --card: min(30vw,17svh) }
+  .lesson-cards { display: grid; grid-template-columns: repeat(2, var(--card)); gap: 2svh }
+  .lesson-stats { font-size: 12px; margin-bottom: 1.5em }
+  #lesson p { font-size: 13px; margin: 1.3em 0 .4em }
+  dialog:has(#lesson) { padding: 18px 15px; max-height: 97svh }
+  dialog:has(#lesson) h2 { font-size: 20px; margin-bottom: .6em }
+}
+@media (orientation: landscape) and (max-height: 610px) {
+  #result { font-size: 11px }
+  #welcome .lesson-link { font-size: 12px; margin-top: 1em }
+  dialog:has(#lesson) { padding: 12px 24px; max-height: 98svh }
+  dialog:has(#lesson) h2 { font-size: 20px; margin-bottom: 8px }
+  .lesson-stats { font-size: 12px; margin-bottom: 1.25em; padding: .2em }
+  #lesson { --card: min(18vw,24svh) }
+  #lesson p { font-size: 12px; margin: .9em auto 0 }
+  dialog:has(#lesson) .primary { font-size: 14px; padding: .4em }
+}

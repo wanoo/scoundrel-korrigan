@@ -34,8 +34,8 @@ export function help(refresh: () => void) {
     `<p class="rule">${icon(shape)}<span><b>${t(name)}</b> · ${t(name + 'Rule')}</span></p>`
   modal('help', `
     <label>${t('language')}<select id="lang">${options}</select></label>
-    <label>${t('autoFlip')}<input id="autoFlip" type="checkbox"></label>
     <label>${t('reduce')}<input id="reduce" type="checkbox"></label>
+    <button class="lesson-link" data-tutorial>${t('tutorial')}</button>
     <p>${t('goal')}</p><p>${t('rules')}</p>
     ${rule('monster', 'paw')}${rule('weapon', 'shield')}${rule('heal', 'heart')}
     <p><b>${t('relic')}</b> · ${t('relicRule')}</p><p>${t('heroesRule')}</p><p>${t('gesture')}</p>`, 'ok', () => {})
@@ -49,13 +49,11 @@ export function help(refresh: () => void) {
     help(refresh)
     content.querySelector<HTMLElement>('#lang')!.focus()
   }
-  for (const key of ['reduce', 'autoFlip'] as const) {
-    const field = content.querySelector<HTMLInputElement>('#' + key)!
-    field.checked = settings[key]
-    field.onchange = () => {
-      settings[key] = field.checked
-      store.set(key, field.checked)
-      refresh()
-    }
+  const reduce = content.querySelector<HTMLInputElement>('#reduce')!
+  reduce.checked = settings.reduce
+  reduce.onchange = () => {
+    settings.reduce = reduce.checked
+    store.set('reduce', reduce.checked)
+    refresh()
   }
 }
