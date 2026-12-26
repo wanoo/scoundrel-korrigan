@@ -14,7 +14,7 @@ export function cardButton(id: string) {
     <span class="rank">${rankOf(rank)}</span><span class="suit">${suits[suit]}</span>
     <img alt="" src="./${art}" draggable="false">
     <strong>${nameOf(id)}</strong><small>${effect ? t(effect + 'Label') : t(kind)}${kind === 'monster' && value! > 10 ? ' · ' + value : ''}</small>
-    <span class="kept">${t('kept')}</span>
+    <span class="target-tag" aria-hidden="true"></span><span class="kept">${t('kept')}</span>
     </span><span class="reverse"></span>`
   return button
 }

@@ -632,8 +632,6 @@ dialog footer button { font-size: 15px; color: var(--gold); text-decoration: und
 .relic { --ink: #843e68 }
 .card .suit { right: 8cqw; font: 18cqw/.96 Georgia, serif }
 .card:not(.monster) :is(.suit,.rank) { color: #ad3633 }
-.card.substitute .face { box-shadow: 0 0 0 4px #cb99fb, 0 10px 24px #55287885 }
-.card.substitute { transform: translateY(-5%) }
 @media (orientation: portrait) {
   .home { background-image: url('/art/splash.webp') }
   #welcome { width: 100%; margin: 1svh 0 auto; padding: 0 }
@@ -785,4 +783,63 @@ dialog:has(#lesson) { width: min(94vw,860px) }
   #lesson { --card: min(18vw,24svh) }
   #lesson p { font-size: 12px; margin: .9em auto 0 }
   dialog:has(#lesson) .primary { font-size: 14px; padding: .4em }
+}
+
+/* Echo each effect's symbol and colour on its eligible cards. */
+[data-effect="banish"], [data-target="banish"] { --light: #ffa259; --tone: #7d280f }
+[data-effect="boost"], [data-target="boost"] { --light: #89f0be; --tone: #074e40 }
+[data-effect="exchange"], [data-target="exchange"] { --light: #d3b5ff; --tone: #482b72 }
+[data-target="pinned"] { --light: #ffdd8c; --tone: #4a361d }
+#effects:not(:empty) { border: 0; background: none; padding: 0; gap: .35em }
+#effects > span, .target-tag:not(:empty) {
+  display: inline-flex;
+  gap: .35em;
+  justify-content: center;
+  align-items: center;
+  padding: .3em .85em;
+  border: 1px solid var(--light);
+  background: linear-gradient(#ffffff12,transparent),var(--tone);
+  border-radius: 2em;
+  box-shadow: 0 2px 6px #05152466;
+  color: #fff7dd;
+  font-weight: 700;
+  white-space: nowrap;
+}
+#effects svg, .target-tag svg { color: var(--light); width: 1.25em; height: 1.25em }
+.target-tag:empty, .leaving .target-tag { display: none }
+.card .target-tag:not(:empty) {
+  position: absolute;
+  bottom: 26.5%;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 700 7cqw/1 'Open Sans', sans-serif;
+  padding: .32em .7em;
+}
+#hand .card[data-target]:not(.leaving) .face {
+  box-shadow: 0 0 0 2px var(--tone),0 0 0 5px var(--light),0 0 22px 4px var(--light),0 10px 22px #0009;
+}
+#hand .card[data-target]:is(:focus-visible,:hover,.selected,.dragging) .face {
+  outline: 3px solid #fff9d8;
+  box-shadow: 0 0 0 7px var(--light),0 0 32px 8px var(--light),0 12px 26px #01162090;
+}
+#hand .card[data-target="pinned"] .face { outline: 3px dashed var(--tone); outline-offset: -6px }
+#hand .card[data-target="pinned"]:not(.dragging) { transform: scale(.95) }
+#hand .card.burning { pointer-events: none; transform: none; transition: none }
+.flames {
+  position: absolute;
+  top: -31.17%;
+  left: -15.38%;
+  width: 130.77%;
+  height: 141.56%;
+  pointer-events: none;
+  z-index: 4;
+}
+@media (orientation: portrait) {
+  #effects > span { padding-inline: .5em }
+  #effects:has(> span + span) { font-size: min(2.4vw, 11px); gap: .25em }
+  #effects:has(> span + span) svg { display: none }
+  #hand .card[data-target]:not(.leaving) .face {
+    box-shadow: 0 0 0 1px var(--tone),0 0 0 3px var(--light),0 0 13px var(--light);
+  }
+  #hand .card[data-target].selected .face { outline: 3px solid #fff; outline-offset: 3px }
 }

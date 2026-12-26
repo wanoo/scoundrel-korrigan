@@ -15,7 +15,9 @@ import { tutorial } from './tutorial.ts'
 import { faces, previewFight } from './faces.ts'
 import { icon, triskel } from './icons.ts'
 import { chime, rustle } from './audio.ts'
-import { i18n, settings, store, t } from './preferences.ts'
+import { burnCard, burnTime } from './banish.ts'
+import { paintTargets, previewEffect } from './relics.ts'
+import { i18n, reduced, settings, store, t } from './preferences.ts'
 import { dialog, help, modal } from './dialogs.ts'
 import { collect, dealCard, draggable, react, returnCards, setScene } from './motion.ts'
 
@@ -50,7 +52,7 @@ function describe(before: Game, after: Game, action: Action) {
   if (action === 'heal') return life
   const c = cards[action.card]
   if (c.kind === 'weapon') return t('equip', { n: power(after) })
-  if (c.kind === 'relic') return t(c.effect!)
+  if (c.kind === 'relic') return t(previewEffect(before, action.card) ?? c.effect!)
   if (c.kind === 'heal') return !before.role.canHeal ? t('noHealing') :
     before.healed ? t('discard') : delta ? life : t('maximum')
   if (before.weapon && !after.weapon) return t('broken')
@@ -76,7 +78,9 @@ function showPreview(id?: string) {
   meter.classList.toggle('cost', diff < 0)
   meter.dataset.delta = diff > 0 ? '+' + diff : String(diff)
   previewFight(!!current && cards[current].kind === 'monster' && phase(game) === 'play')
-  message.textContent = action ? describe(game, next, action) : feedback
+  paintTargets(game, current, insteadOf)
+  message.textContent = action ? describe(game, next, action) :
+    current && current === insteadOf ? t('unpin') : feedback
 }
 
 function play(action: Action) {
@@ -84,6 +88,8 @@ function play(action: Action) {
   if (next === game) return
   const keyboard = document.activeElement?.matches('button:focus-visible, #instruction:focus')
   const old = game
+  const burned = typeof action === 'object' && old.banish && cards[action.card].kind === 'monster'
+  const burning = !reduced() && (burned || !!document.querySelector('.flames'))
   feedback = describe(old, next, action)
   if (action === 'flee') {
     returnCards(deck)
@@ -93,14 +99,21 @@ function play(action: Action) {
     const kind = cards[action.card].kind
     const target = old.dodge !== next.dodge ? '#hero' :
       kind === 'weapon' || old.limit !== next.limit ? '#guard' : kind === 'relic' ? '#role' : '#life'
-    collect($<HTMLButtonElement>(`[data-id="${action.card}"]`), $(target))
+    const button = $<HTMLButtonElement>(`#hand [data-id="${action.card}"]`)
+    if (burned) burnCard(button)
+    else collect(button, $(target))
+    if (action.insteadOf) {
+      const kept = $(`#hand [data-id="${action.insteadOf}"]`)
+      react(kept)
+      feedback = t('swapResult', { kept: nameOf(action.insteadOf), played: nameOf(action.card) })
+    }
     if (cards[action.card].effect === 'retreat') returnCards(deck)
     insteadOf = undefined
     if (kind === 'monster' || kind === 'weapon') bare = false
   }
   if (action !== 'draw') {
     const diff = next.life - old.life
-    result = diff ? t('points', { n: diff > 0 ? '+' + diff : diff }) :
+    result = burned ? t('banishedShort') : diff ? t('points', { n: diff > 0 ? '+' + diff : diff }) :
       old.weapon && !next.weapon ? t('broken') :
       typeof action === 'object' && cards[action.card].kind === 'heal' ? feedback : ''
   }
@@ -110,16 +123,21 @@ function play(action: Action) {
     (action === 'draw' || action === 'flee') &&
       visible(game).some(id => id !== game.kept && cards[id].kind === 'relic')
   faces(game, game.life < old.life ? 'hurt' : game.life > old.life ? 'smile' : relic ? 'surprise' : undefined)
-  render(old, action === 'flee')
+  render(old, action === 'flee', burning)
   const mode = phase(game)
-  if (mode === 'won' || mode === 'lost') endGame(mode)
-  if (keyboard && !dialog.open) {
+  if (mode === 'won' || mode === 'lost') {
+    if (burning) drawTimer = window.setTimeout(() => {
+      if (game === next && !dialog.open && !$('#location').closest('[hidden]')) endGame(mode)
+    }, burnTime + 40)
+    else endGame(mode)
+  } else if (keyboard && !dialog.open) {
     if (mode === 'draw') instruction.focus({ preventScroll: true })
     else focusCard()
   }
   if (settings.sound) {
     if (action === 'draw' || action === 'flee') rustle(visible(game).length)
     else if (mode === 'won') chime([392, 494, 587, 784])
+    else if (burned) { rustle(2); chime([659, 494, 330]) }
     else if (game.life < old.life) chime([220, 147])
     else if (relic || game.life > old.life || typeof action === 'string') chime([494, 659])
     else rustle()
@@ -157,11 +175,12 @@ function makeCard(id: string, position: number) {
   button.onpointerleave = () => { if (!button.classList.contains('dragging')) showPreview() }
   button.onclick = event => {
     const touch = event.pointerType === 'touch' || (event.detail && matchMedia('(hover: none)').matches)
+    if (swapping() && (!insteadOf || insteadOf === id)) { pick(id); return }
     if (touch && selected !== id) {
       selected = id
       $('.table').querySelector('.selected')?.classList.remove('selected')
       button.classList.add('selected')
-      const verb = swapping() && !insteadOf ? 'setAside' : insteadOf === id ? 'cancel' : 'play'
+      const verb = game.banish && cards[id].kind === 'monster' ? 'burn' : 'play'
       promptButton(t(verb) + ' · ' + nameOf(id), () => pick(id))
       showPreview(id)
     } else pick(id)
@@ -203,14 +222,15 @@ function renderHand(old?: Game, fled = false) {
     const button = existing ?? makeCard(id, i)
     const held = mode === 'draw' || game.kept === id
     button.classList.toggle('held', held)
-    button.classList.toggle('substitute', insteadOf === id)
+    if (swapping()) button.setAttribute('aria-pressed', String(insteadOf === id))
+    else button.removeAttribute('aria-pressed')
     button.classList.remove('selected')
     button.disabled = mode !== 'play'
     const { rank, kind, value, suit } = cards[id]
     const label = [rankOf(rank), t(suit), nameOf(id), t(kind), value]
     if (held) label.push(t('keep'))
     if (!button.disabled) {
-      if (swapping() && (!insteadOf || insteadOf === id)) label.push(t(insteadOf ? 'cancel' : 'setAside'))
+      if (swapping() && (!insteadOf || insteadOf === id)) label.push(t(insteadOf ? 'unpin' : 'setAside'))
       else label.push(describe(game, move(game, choose(id)), choose(id)))
     }
     button.setAttribute('aria-label', label.filter(Boolean).join(', '))
@@ -243,7 +263,15 @@ function renderPrompt() {
     promptButton(t('play') + ' · ' + nameOf(id), () => pick(id))
   } else if (swapping()) {
     instruction.textContent = t(insteadOf ? 'replace' : 'setAside')
-    feedback = insteadOf ? t('keep') + ' · ' + nameOf(insteadOf) : t('exchange')
+    feedback = insteadOf ? t('staysNamed', { name: nameOf(insteadOf) }) : t('swapHint')
+  } else if (game.banish || game.boost || game.exchange) {
+    const monsters = visible(game).some(id => cards[id].kind === 'monster')
+    const heals = visible(game).some(id => cards[id].kind === 'heal')
+    const fire = game.banish && monsters
+    const heal = game.boost && game.role.canHeal && !game.healed && heals
+    instruction.textContent = t(fire && heal ? 'twoTargets' : fire ? 'pickMonster' : heal ? 'pickHeal' : 'noTarget')
+    feedback = t(fire && heal ? 'lastChoice' : fire ? 'banishHint' : heal ? 'boost' :
+      game.exchange ? 'noSwap' : !game.role.canHeal && game.boost ? 'noHealing' : 'continueRound')
   } else {
     const n = Math.max(1, visible(game).length - 1)
     instruction.innerHTML = '<span class="diamonds" aria-hidden="true">' +
@@ -253,10 +281,10 @@ function renderPrompt() {
   }
 }
 
-function render(old?: Game, fled = false) {
+function render(old?: Game, fled = false, burning = false) {
   selected = undefined
   window.clearTimeout(drawTimer)
-  if (phase(game) === 'draw') drawTimer = window.setTimeout(() => play('draw'), 440)
+  if (phase(game) === 'draw') drawTimer = window.setTimeout(() => play('draw'), burning ? burnTime + 40 : 440)
   store.set(key, save)
   const mode = phase(game)
   const place = stage(game)
@@ -267,14 +295,10 @@ function render(old?: Game, fled = false) {
   $('#location h1').textContent = t(stages[place])
   $('#role').innerHTML = `<img alt="" src="./${role.art.badge}">${role.name[i18n.getLang()]}`
   $('#role').title = role.description[i18n.getLang()]
-  $('#effects').textContent = mode === 'play' ? [
-    game.banish && t('banishLabel'), game.boost && t('boostLabel'),
-    game.healed && t('used'), game.exchange && t('exchangeLabel')
-  ].filter(Boolean).join(' · ') : ''
   flee.disabled = !canFlee(game) || !ready
   flee.title = t(flee.disabled ? 'noFlee' : 'fleeHint')
   undo.disabled = !save.actions.length
-  deck.disabled = mode !== 'draw'
+  deck.disabled = mode !== 'draw' || burning
   deck.classList.toggle('empty', !game.deck.length)
   const count = t('count', { n: game.deck.length })
   $('#count').innerHTML = icon('cards') + count
@@ -393,7 +417,7 @@ $('#sound').onclick = () => {
   if (settings.sound) chime([494, 659])
 }
 undo.onclick = () => {
-  document.querySelectorAll('.returning').forEach(el => el.remove())
+  document.querySelectorAll('.returning, .flames').forEach(el => el.remove())
   const old = game
   if (save.actions.at(-1) === 'draw') save.actions.pop()
   save.actions.pop()
@@ -412,6 +436,12 @@ guard.onclick = () => {
   feedback = t(bare ? 'bare' : 'weapon')
   render(game)
 }
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !dialog.open && insteadOf && document.body.classList.contains('playing')) {
+    insteadOf = undefined
+    render(game)
+  }
+})
 $('#start').onclick = selectHero
 $('#restart').onclick = () => modal('restart', '<p>' + t('resetBody') + '</p>', 'resetButton', selectHero)
 $('#hero').onclick = () => {

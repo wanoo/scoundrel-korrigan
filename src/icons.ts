@@ -1,4 +1,7 @@
 const paths = {
+  flame: '<path fill="currentColor" d="M13 2c2 6-5 7-2 12 3-1 5-4 5-6 7 6 4 14-4 14S1 15 7 8c0 3 1 4 1 4C7 8 12 6 13 2Z"/><path d="M12 20q-3-1 1-5" stroke="#fff4b8"/>',
+  swap: '<path d="M3 7h17l-4-4m4 14H3l4 4M20 7l-4 4M3 17l4-4"/>',
+  pin: '<path d="m9 3 12 12M11 5l-6 5-2 1 10 10 1-3 5-5M8 16l-6 6"/>',
   sound: '<path d="M3 9h4l5-4v14l-5-4H3zM16 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
   silent: '<path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5"/>',
   help: '<path d="M8 8a4 4 0 1 1 6 3.5c-1.6 1-2 1.4-2 3M12 19h.01" stroke-width="2.5"/>',
