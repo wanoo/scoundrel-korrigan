@@ -13,6 +13,18 @@ npm run dev
 
 Open the local address printed by Vite. For an installable build, run `npm run build` then `npm run preview`. Deploy the contents of `dist/` over HTTPS. The service worker runs on localhost or HTTPS in the production build.
 
+## Deploy on Clever Cloud
+
+The web version is a Node.js application, like the other Travelling Korrigan games. `npm start` runs [server.mjs](server.mjs), the static server from Korrigan Kit. It serves `dist/` on `0.0.0.0` and the port in `PORT`. Clever Cloud does not run the build by itself and the build tools are development dependencies, so set these variables on the application:
+
+```sh
+clever env set CC_NODE_BUILD_TOOL custom
+clever env set CC_CUSTOM_BUILD_TOOL "npm ci --include=dev --ignore-scripts && npm run build"
+clever env set NODE_ENV production
+```
+
+Then attach the domain `scoundrel-korrigan.travellingkorrigan.com` and push the branch. The game itself never connects to anything. The server can forward an anonymous play count to the label's Umami, with nothing about the player: it does so only when `NODE_ENV` is `production` and `UMAMI_WEBSITE_ID` is set. Leave that variable unset, or set `UMAMI_DISABLED`, to count nothing.
+
 ## Play
 
 Choose the Korrigan or the Korrigane, then pick a class. A two-round guided game is available from the title screen and the help menu. It uses its own hand and leaves saved progress untouched. Each deal shuffles all 52 cards. Play three of the four visible cards in any order. The fourth keeps its place. New cards are dealt face down and turn over automatically. You can flee before playing the first card, returning all four to the bottom in order. Only the Cheat can flee twice in a row. The Fighter cannot flee.
