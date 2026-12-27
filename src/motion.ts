@@ -43,6 +43,13 @@ export function dealCard(card: HTMLElement, deck: HTMLElement, index: number, co
     card.classList.add('replacing')
   }
   card.inert = true
+  const timing = { duration, delay: delay + index * stagger, fill: 'backwards', easing: 'linear' } as const
+  // Firefox flattens a button's content, so each side is shown by hand until the card stands on edge.
+  const turn = 1 - 140 / duration
+  const side = (name: string, before: number) => card.querySelector(name)!.animate(
+    [{ opacity: before }, { opacity: before, offset: turn }, { opacity: 1 - before, offset: turn }, { opacity: 1 - before }], timing)
+  side('.reverse', 1)
+  side('.face', 0)
   const animation = card.animate([
     { transform: offset(start, end) + ` rotate(-5deg) rotateY(180deg) scale(${deck.offsetWidth / end.width})` },
     { transform: swapped ? 'translateY(-14%) rotate(7deg) rotateY(180deg)' : 'translateY(-5%) rotate(2deg) rotateY(180deg)', offset: travel * .72 / duration },
@@ -50,7 +57,7 @@ export function dealCard(card: HTMLElement, deck: HTMLElement, index: number, co
     { transform: 'rotateY(180deg)', offset: (travel + pause) / duration },
     { transform: 'translateY(-4%) rotateY(90deg) scale(1.055)', offset: 1 - 140 / duration },
     { transform: 'rotateY(0)' }
-  ], { duration, delay: delay + index * stagger, fill: 'backwards', easing: 'linear' })
+  ], timing)
   animation.onfinish = animation.oncancel = () => {
     card.classList.remove('replacing')
     card.inert = false

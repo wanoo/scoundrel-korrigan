@@ -7,7 +7,7 @@ import { applyStrings } from '@travellingkorrigan/kit/i18n'
 import { setupUpdates } from '@travellingkorrigan/kit/updates'
 import { registerSW } from 'virtual:pwa-register'
 import {
-  cards, classes, deal, type Hero, move, phase, remaining, replay, stage, power, score,
+  cards, classes, deal, ids, type Hero, move, phase, remaining, replay, stage, power, score,
   visible, stages, canFlee, canBlock, type Action, type Game, type Save
 } from './game.ts'
 import { cardButton, nameOf, rankOf } from './card.ts'
@@ -41,7 +41,6 @@ let save: Save
 let game: Game
 let chosen: Hero | undefined
 let drawTimer: number | undefined
-let result = ''
 let feedback = ''
 let selected: string | undefined
 let bare = false
@@ -99,18 +98,12 @@ function play(action: Action) {
   } else if (typeof action === 'object') {
     const kind = cards[action.card].kind
     const target = old.dodge !== next.dodge ? '#hero' :
-      kind === 'weapon' || old.limit !== next.limit ? '#guard' : kind === 'relic' ? '#role' : '#life'
+      kind === 'weapon' || old.limit !== next.limit ? '#guard' : kind === 'relic' ? '#effects' : '#life'
     const button = $<HTMLButtonElement>(`#hand [data-id="${action.card}"]`)
     if (burned) burnCard(button)
     else collect(button, $(target))
     if (cards[action.card].effect === 'retreat') returnCards(deck)
     if (kind === 'monster' || kind === 'weapon') bare = false
-  }
-  if (action !== 'draw') {
-    const diff = next.life - old.life
-    result = swapped ? t('swapResult') : burned ? t('banishedShort') : diff ? t('points', { n: diff > 0 ? '+' + diff : diff }) :
-      old.weapon && !next.weapon ? t('broken') :
-      typeof action === 'object' && cards[action.card].kind === 'heal' ? feedback : ''
   }
   save.actions.push(action)
   game = next
@@ -237,6 +230,12 @@ function promptButton(label: string, handler: () => void) {
   instruction.replaceChildren(button)
 }
 
+// Kinds of visible cards that a waiting ace or queen can act on now.
+function targets() {
+  const kinds = visible(game).map(id => cards[id].kind)
+  return [game.banish && 'monster', game.boost && !game.healed && 'heal'].filter(kind => kind && kinds.includes(kind))
+}
+
 function renderPrompt() {
   const mode = phase(game)
   if (mode === 'draw') {
@@ -253,14 +252,10 @@ function renderPrompt() {
   } else if (game.exchange) {
     instruction.textContent = t('swapChoice')
     feedback = t('swapHint')
-  } else if (game.banish || game.boost) {
-    const monsters = visible(game).some(id => cards[id].kind === 'monster')
-    const heals = visible(game).some(id => cards[id].kind === 'heal')
-    const fire = game.banish && monsters
-    const heal = game.boost && game.role.canHeal && !game.healed && heals
-    instruction.textContent = t(fire && heal ? 'twoTargets' : fire ? 'pickMonster' : heal ? 'pickHeal' : 'noTarget')
-    feedback = t(fire && heal ? 'lastChoice' : fire ? 'banishHint' : heal ? 'boost' :
-      !game.role.canHeal && game.boost ? 'noHealing' : 'continueRound')
+  } else if (targets().length) {
+    const [fire, heal] = ['monster', 'heal'].map(kind => targets().includes(kind))
+    instruction.textContent = t(fire && heal ? 'twoTargets' : fire ? 'pickMonster' : 'pickHeal')
+    feedback = t(fire ? 'banishHint' : 'boost')
   } else {
     const n = Math.max(1, visible(game).length - 1)
     instruction.innerHTML = '<span class="diamonds" aria-hidden="true">' +
@@ -284,8 +279,6 @@ function render(old?: Game, fled = false, burning = false, swapped = false) {
   setScene(place)
   $('#step').textContent = t('stage', { n: mode === 'won' ? 0 : remaining(game) })
   $('#location h1').textContent = t(stages[place])
-  $('#role').innerHTML = `<img alt="" src="./${role.art.badge}">${role.name[i18n.getLang()]}`
-  $('#role').title = role.description[i18n.getLang()]
   flee.disabled = !canFlee(game) || !ready
   flee.title = t(flee.disabled ? 'noFlee' : 'fleeHint')
   undo.disabled = !save.actions.length
@@ -313,15 +306,15 @@ function render(old?: Game, fled = false, burning = false, swapped = false) {
   $('#hero b').textContent = t(dodges ? 'traveller' : 'herbalist')
   $('#hero small').textContent = dodges ? t({ ready: 'evade', armed: 'active', spent: 'spent' }[game.dodge])
     : t(!role.canHeal ? 'forbidden' : !game.heal ? 'spent' : game.life === role.maxHealth ? 'full' : 'tea')
-  $('#result').textContent = result || t(!role.canHeal ? 'noHealing' : game.healed ? 'used' : 'available')
-  $('#result').classList.toggle('restored', result.startsWith('+'))
+  const lang = i18n.getLang()
+  $('#result').innerHTML = `<img alt="" src="./${role.art.badge}"><span><strong>${role.name[lang]}</strong><small>${role.description[lang]}</small></span>`
   showPreview()
 }
 
 function endGame(mode: 'won' | 'lost') {
   modal(mode, `<img class="ending" src="./art/${mode}.webp" alt="">
     <div class="final-hero"><img alt="" src="${$('#hero img').getAttribute('src')}"></div>
-    <p>${t(mode + 'Body', { n: game.life, bonus: Math.abs(score(game) - game.life) })}</p>
+    <p>${t(mode + 'Body', mode === 'lost' ? { n: score(game) } : { n: game.life, bonus: score(game) - ids.length - game.life })}</p>
     <h2>${t('score', { n: score(game) })}</h2>
     <button id="back">${icon('undo')} ${t('undo')}</button>`, 'replay', selectHero)
   $('#back').onclick = () => { dialog.close(); undo.click() }
@@ -391,7 +384,6 @@ function refresh(initial = false) {
   soundIcon()
   if (document.body.className === 'choosing') return chosen ? selectClass(chosen) : selectHero()
   if (!game) return
-  result = ''
   slots.forEach(slot => slot.replaceChildren())
   feedback = ''
   bare = false
@@ -414,7 +406,6 @@ undo.onclick = () => {
   if (save.actions.at(-1) === 'draw') save.actions.pop()
   save.actions.pop()
   game = replay(save)
-  result = ''
   bare = false
   feedback = t('undone')
   faces(game, undefined, true)

@@ -37,13 +37,14 @@ export function deal(random = Math.random) {
   return order
 }
 
-const room = { healed: false, boost: false, banish: false, exchange: false }
+// A queen's boost and an ace's banishment wait for their target, across deals if needed.
+const room = { healed: false, exchange: false }
 export function start(order: string[], roleId: string, hero: Hero = 'korrigan'): Game {
   const role = classes.find(c => c.id === roleId)
   if (!['korrigan', 'korrigane'].includes(hero) || !role || !Array.isArray(order) || order.length !== ids.length ||
       new Set(order).size !== ids.length || !order.every(id => ids.includes(id))) throw Error('Invalid deal')
   return {
-    ...room, hero, role, life: role.maxHealth, weapon: null, limit: 0, dodge: 'ready',
+    ...room, boost: false, banish: false, hero, role, life: role.maxHealth, weapon: null, limit: 0, dodge: 'ready',
     heal: role.canHeal, fled: false, kept: null, hand: order.slice(0, 4), deck: order.slice(4)
   }
 }
@@ -66,10 +67,10 @@ export function phase(g: Game) {
 }
 
 export function score(g: Game) {
+  // One point per card passed. Reaching the lighthouse adds the health left and a final unused heal.
   const left = [...visible(g), ...g.deck]
-  if (g.life <= 0) return left.reduce((n, id) =>
-    n - (cards[id].kind === 'monster' ? cards[id].value! : 0), g.life)
-  return g.life + (left.length === 1 && cards[left[0]].kind === 'heal' ? cards[left[0]].value! : 0)
+  if (g.life <= 0) return ids.length - left.length
+  return ids.length + g.life + (left.length === 1 && cards[left[0]].kind === 'heal' ? cards[left[0]].value! : 0)
 }
 
 export function canFlee(g: Game) {
@@ -139,7 +140,8 @@ export function move(g: Game, action: Action): Game {
         return { ...next, ...room, kept: null, deck: [...next.deck, ...visible(next)], hand: [null, null, null, null] }
       }
       if (c.effect === 'exchange') next.exchange = g.deck.length > 0
-      if (c.effect === 'boost' || c.effect === 'banish') next[c.effect] = true
+      if (c.effect === 'banish') next.banish = true
+      if (c.effect === 'boost') next.boost = g.role.canHeal
   }
   return next
 }

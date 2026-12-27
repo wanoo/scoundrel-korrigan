@@ -1,24 +1,15 @@
-import { cards, phase, visible, type Game } from './game.ts'
+import { cards, phase, type Game } from './game.ts'
 import { icon } from './icons.ts'
 import { t } from './preferences.ts'
 
 type Effect = 'exchange' | 'banish' | 'boost'
 const symbols = { exchange: 'swap', banish: 'flame', boost: 'heart' } as const
 
-// Previews exclude the relic itself and respect the end of the current round.
 export function previewEffect(game: Game, id: string) {
   const effect = cards[id].effect
   if (effect !== 'banish' && effect !== 'boost' && effect !== 'exchange') return
-  const rest = visible(game).filter(key => key !== id)
   if (effect === 'exchange') return game.deck.length ? 'exchange' : 'noSwap'
-  if (rest.length < 2 && game.deck.length) return 'expires'
-  if (effect === 'banish' && !rest.some(key => cards[key].kind === 'monster')) return 'noMonster'
-  if (effect === 'boost') {
-    if (!game.role.canHeal) return 'noHealing'
-    if (game.healed) return 'discard'
-    if (!rest.some(key => cards[key].kind === 'heal')) return 'noHeal'
-  }
-  return effect
+  return effect === 'boost' && !game.role.canHeal ? 'noHealing' : effect
 }
 
 const lastMarkup = new WeakMap<Element, string>()
@@ -35,7 +26,7 @@ export function paintTargets(game: Game, current?: string) {
   const pending = active && !swapping && current ? previewEffect(game, current) : undefined
   const exchange = swapping || pending === 'exchange'
   const banish = active && (game.banish || pending === 'banish')
-  const boost = active && (game.boost || pending === 'boost') && game.role.canHeal && !game.healed
+  const boost = active && (game.boost || pending === 'boost')
   const effects = document.querySelector<HTMLElement>('#effects')!
   const badge = (effect: Effect) => `<span data-effect="${effect}">${icon(symbols[effect])}${t(effect + 'Label')}</span>`
   const html = [
@@ -57,7 +48,7 @@ export function paintTargets(game: Game, current?: string) {
       if (banish && kind === 'monster') {
         tint = 'banish'
         tag = icon('flame') + t('burn')
-      } else if (boost && kind === 'heal') {
+      } else if (boost && kind === 'heal' && !game.healed) {
         tint = 'boost'
         tag = icon('heart') + t(game.life === game.role.maxHealth ? 'full' : 'boostLabel')
       }

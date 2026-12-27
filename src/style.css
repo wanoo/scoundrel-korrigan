@@ -186,6 +186,9 @@ h1 {
   box-shadow: 0 2px #cbb182, 0 4px #a0805c, 0 14px 20px #021016a1;
   transform: rotateY(180deg);
 }
+/* A dealt card switches sides by opacity (see dealCard): Firefox cannot hide the back of a button's content. */
+button.card > :is(.face, .reverse) { backface-visibility: visible; -webkit-backface-visibility: visible }
+button.card > .reverse { opacity: 0 }
 .face {
   background: radial-gradient(ellipse, #fff4d8 54%, #fceec9 72%, #edd29e);
   box-shadow: 0 1px 0 1px #dfc087, 0 3px 0 1px #a27a45, 0 12px 20px #01101380, inset 0 0 4px 2px #fff3d0;
@@ -600,7 +603,7 @@ dialog footer button { font-size: 15px; color: var(--gold); text-decoration: und
   pointer-events: none;
   font-size: clamp(14px,1.15vw,20px);
 }
-#role, #flee, #effects:not(:empty) {
+#flee, #effects:not(:empty) {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -613,8 +616,7 @@ dialog footer button { font-size: 15px; color: var(--gold); text-decoration: und
   border-radius: 30px;
   color: #ffe1a3;
 }
-#role img { width: 2em; height: 2em }
-#flee { min-width: 6em; background: #193e43 }
+#flee { min-width: 6em; margin-left: auto; background: #193e43 }
 #flee:enabled:hover { background: #285d64 }
 #flee:disabled { opacity: .6 }
 #effects:not(:empty) {
@@ -751,8 +753,9 @@ dialog footer button { font-size: 15px; color: var(--gold); text-decoration: und
 #classes [data-hero] { padding: clamp(14px, 2.4vw,36px) 2vw }
 #classes [data-hero] img { width: min(90%,31svh) }
 #classes [data-hero] small { display: block; margin: .55em auto 0; max-width: 24ch; line-height: 1.4 }
-#result { width: 25%; text-align: center; padding-inline: .5em; font-weight: 700; font-size: clamp(13px,1.18vw,19px); color: #ffe8ad }
-#result.restored { font-size: clamp(18px,2.1vw,30px); color: #a2edb8 }
+#result { display: flex; align-items: center; justify-content: center; gap: .6em; width: 25%; padding-inline: .5em; font-weight: 700; font-size: clamp(13px,1.18vw,19px); color: #ffe8ad }
+#result img { width: 2.8em; height: 2.8em; flex-shrink: 0 }
+#result small { display: block; font-weight: 600; line-height: 1.25 }
 .lesson-link { display: block; margin: 1.5em auto .6em; color: #ffecbf; text-shadow: var(--shade); text-decoration: underline; text-underline-offset: .3em }
 #welcome .lesson-link { background: #0a2439bf; border-radius: 2em; padding: .5em 1.1em }
 dialog:has(#lesson) { width: min(94vw,860px) }
@@ -767,8 +770,8 @@ dialog:has(#lesson) { width: min(94vw,860px) }
 @media (orientation: portrait) {
   #welcome .lesson-link { margin: 1em auto 0; font-size: clamp(12px,1.75svh,17px) }
   #classes [data-role] img { width: min(65%, 14svh) }
-  #result { font-size: clamp(10px,2.9vw,15px); padding: 2px }
-  #result.restored { font-size: 4.5vw }
+  #result { font-size: clamp(10px,2.9vw,15px); padding: 2px; flex-direction: column; gap: 1px; text-align: center }
+  #result img { width: 2.2em; height: 2.2em }
 }
 @media (max-width: 560px) {
   #lesson { --card: min(30vw,17svh) }
