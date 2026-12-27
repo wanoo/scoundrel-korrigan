@@ -1,6 +1,52 @@
 # Scoundrel Korrigan
 
-A solo card game for the browser, proposed for Travelling Korrigan. Guide your chosen korrigan across Brittany and light the beacon. The game is available in English, French and Spanish. It runs offline after the first visit and saves progress on the device. No account, advertising or analytics.
+A solo card game for the browser, in beta. Lead your korrigan from the standing stones to the lighthouse, through a deck of 52 cards. It is free, works offline after the first visit and has no account and no ads. English, French and Spanish.
+
+**Play the beta: <https://korrigan-scoundrel.cleverapps.io/>**
+
+## Where this game comes from
+
+[Travelling Korrigan](https://travellingkorrigan.com) is the label of my friend Horacio Gonzalez ([LostInBrittany](https://github.com/LostInBrittany)). It publishes small, calm games built on web standards, with one promise: free to play, offline, no ads. Its games so far are Menhir Mahjong, Pebble Tide and Menhir Shepherd.
+
+Scoundrel Korrigan is a proposal for that collection. It is not an official Travelling Korrigan release: Horacio decides whether it joins the label, and the characters are adapted from his own illustration (see [Credits](#credits-and-review)).
+
+It is built to fit into the label's ecosystem:
+
+- **Same foundations.** It uses [Korrigan Kit](https://github.com/TravellingKorrigan/korrigan-kit), the code the label's games share: saved games, the three languages, the install offer, quiet updates, the content security policy and the static server.
+- **Same principles.** The game makes no network request at all. Everything is bundled, a test checks it, and the browser enforces it. No ads, no tracking, no dark patterns, no timer.
+- **Same hosting.** It runs as a small Node.js application on Clever Cloud (see [Deploy](#deploy-on-clever-cloud)).
+- **Same shop window.** A game page in English, French and Spanish is proposed to the label's website, [travellingkorrigan-com](https://github.com/TravellingKorrigan/travellingkorrigan-com).
+
+## The game
+
+Your korrigan sets out from the standing stones and has to reach the sunset lighthouse to light it again. In between there is a wood, a ford, a beach, a coast path, and a deck of 52 cards to get through.
+
+Each round, four cards are laid in front of you. You play three of them, in any order you like. The fourth stays on the table and waits for you in the next round. That is the whole game: what to face now, what to keep for later.
+
+### Four kinds of cards
+
+- **Monsters** are the spades and clubs, from the hermit crab to the sea dragon. Each one costs its value in health.
+- **Weapons** are the diamonds, from the catapult to the tidal trident. A weapon reduces the damage, but it wears out: after a monster, it only blocks weaker monsters.
+- **Healing** cards are the hearts, from the raspberry tonic to the kouign-amann. Only one heal counts per round.
+- **Relics** are the eight red face cards. They let you retreat, strengthen a heal, swap a card with the deck or banish a monster.
+
+If the hand looks too rough, you can flee before playing the first card. All four cards go back under the deck. But not twice in a row.
+
+### One korrigan, one class
+
+Choose the Korrigan or the Korrigane. Each has a power that works once per game: he dodges one monster, she brews a herbal tea that restores 3 health.
+
+Then choose one of six classes. The Peasant has nothing special and is the right choice to start with. The Fighter has more health but cannot flee. The Rogue has better weapons. The Cleric gets more out of every heal. The Berserker has 35 health and never heals. The Cheat has only 10, but can flee as often as they like.
+
+### Made to be calm
+
+There is no timer. Every card tells you what it will do before you play it. Undo is unlimited, even after a defeat. A guided game of two rounds shows fights, healing, weapon wear and relics.
+
+The game saves to your device after every move. Play with a mouse, a finger or a keyboard.
+
+### Score
+
+Every card you get past scores 1 point. Reaching the lighthouse adds your remaining health, and a final healing card left in hand adds its value too. So any win beats any defeat, and going further always scores more.
 
 ## Run locally
 
@@ -25,7 +71,7 @@ clever env set NODE_ENV production
 
 Then attach the domain `scoundrel-korrigan.travellingkorrigan.com` and push the branch. The game itself never connects to anything. The server can forward an anonymous play count to the label's Umami, with nothing about the player: it does so only when `NODE_ENV` is `production` and `UMAMI_WEBSITE_ID` is set. Leave that variable unset, or set `UMAMI_DISABLED`, to count nothing.
 
-## Play
+## Rules in detail
 
 Choose the Korrigan or the Korrigane, then pick a class. A two-round guided game is available from the title screen and the help menu. It uses its own hand and leaves saved progress untouched. Each deal shuffles all 52 cards. Play three of the four visible cards in any order. The fourth keeps its place. New cards are dealt face down and turn over automatically. You can flee before playing the first card, returning all four to the bottom in order. Only the Cheat can flee twice in a row. The Fighter cannot flee.
 
