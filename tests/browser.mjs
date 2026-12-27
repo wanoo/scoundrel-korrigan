@@ -4,7 +4,7 @@ import { route, steps } from './journey.mjs'
 import { chromium } from 'playwright'
 import { createGameServer } from '@travellingkorrigan/kit/server'
 
-const server = createGameServer({ root: new URL('../dist/', import.meta.url), title: 'Solitaire Korrigan', counting: false })
+const server = createGameServer({ root: new URL('../dist/', import.meta.url), title: 'Scoundrel Korrigan', counting: false })
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
 const url = 'http://127.0.0.1:' + server.address().port + '/'
 const errors = []
@@ -34,7 +34,7 @@ async function shot(page, name) {
   await page.screenshot({ path: captures + '/' + name + '.jpg', quality: 91 })
 }
 
-const key = 'solitaire-korrigan:game-v2'
+const key = 'scoundrel-korrigan:game-v2'
 const ids = JSON.parse(await readFile('artwork/deck/deck.json', 'utf8')).map(c => c.id)
 const opening = ['S9','D7','HA','H10','C4','H4','C8','DK','S10']
 const play = card => ({card})
@@ -84,6 +84,13 @@ async function desktop() {
   await click('#sound')
   await load(p)
   await shot(p, '03-plateau')
+  if (captures) for (const lang of ['en', 'es', 'fr']) {
+    await click('#help')
+    await p.selectOption('#lang', lang)
+    await click('#content .primary')
+    await p.mouse.move(0,0)
+    await shot(p, 'game-' + lang)
+  }
   await card('S9').focus()
   await p.keyboard.press('ArrowRight')
   assert.equal(await p.evaluate(() => document.activeElement.dataset.id), 'D7')
@@ -148,13 +155,13 @@ async function desktop() {
   await click('#flee')
   assert.ok(await p.isEnabled('#flee'))
   await click('#undo')
-  await load(p, [], ['HK','DA','SA','C8'])
+  await load(p, [], ['HK','DA','SA','C8','S2'])
   await card('HK').click()
   await card('C8').click()
   await card('DA').click()
   await card('SA').click()
   assert.match(await p.innerText('#life'), /17/)
-  await p.waitForSelector('#hand .held[data-id="C8"]')
+  await p.waitForSelector('#hand .held[data-id="S2"]')
   await load(p, [play('SA')], ['SA','CA','D3','DJ'])
   await card('CA').click()
   assert.match(await p.innerText('#modal-title'), /nuit/)
@@ -180,10 +187,7 @@ async function desktop() {
   for (const [i, step] of steps.entries()) {
     if (i === 17 || i === 45) await shot(p, 'route-' + i)
     if (step === 'draw') await p.waitForFunction(() => document.querySelector('#deck').disabled)
-    else {
-      if (step.insteadOf) await card(step.insteadOf).click()
-      await card(step.card).click()
-    }
+    else await card(step.card).click()
   }
   assert.match(await p.innerText('#content'), /Score · 28/)
   await p.close()
@@ -221,25 +225,60 @@ async function relics() {
   await p.waitForSelector('#hand .held[data-id="H4"]')
   await ready()
   assert.equal(await p.locator('[data-target]').count(),0)
+  await load(p,[play('DK')],['DK','SA','D7','H4','S2'])
+  await ready()
+  const count = await p.innerText('#count')
+  await card('SA').click()
+  await p.waitForSelector('.exchanging')
+  await p.waitForSelector('.replacing[data-id="S2"]')
+  if (captures) {
+    await p.waitForTimeout(210)
+    await p.screenshot({path:captures+'/exchange.jpg',quality:94})
+  }
+  await p.click('#undo')
+  assert.equal(await p.locator('.exchanging').count(),0)
+  assert.equal(await target('SA'),'exchange')
+  await ready()
+  await card('SA').dragTo(p.locator('#deck'))
+  await ready()
+  assert.equal(await p.innerText('#count'),count)
+  assert.equal(await card('S2').count(),1)
+  assert.equal(await card('SA').count(),0)
+  assert.match(await p.innerText('#life'),/17 \/ 17/)
+  await load(p,[play('D7'),play('H4'),play('DK')],['DK','SA','D7','H4','S2','C5'])
+  await ready()
+  await card('SA').click()
+  await p.waitForSelector('.replacing')
+  assert.ok(await p.isDisabled('#deck'))
+  assert.match(await p.innerText('#message'), /sous la pioche/)
+  await p.waitForSelector('#hand .held[data-id="S2"]')
+  await p.waitForSelector('#hand [data-id="C5"]')
   await p.close()
 
   const mobile = await open({ viewport: {width:390,height:844},isMobile:true,hasTouch:true })
   const tap = id => mobile.tap('#hand [data-id="' + id + '"]')
-  await load(mobile,[],['HK','SA','D4','H2'],'peasant')
+  await load(mobile,[],['HK','SA','D4','H2','S2'],'peasant')
   await tap('HK')
   assert.equal(await mobile.locator('[data-target="exchange"]').count(),3)
   await tap('HK')
-  assert.match(await mobile.innerText('#instruction'), /1\/2/)
+  assert.match(await mobile.innerText('#instruction'), /Quelle carte échanger/)
   await shot(mobile,'relic-king-1')
   await tap('SA')
-  assert.match(await mobile.innerText('#instruction'), /2\/2/)
+  assert.match(await mobile.innerText('#instruction'), /Échanger/)
   await shot(mobile,'relic-king-2')
   await tap('SA')
-  assert.equal(await mobile.locator('[data-target="pinned"]').count(),0)
+  assert.equal(await mobile.locator('.exchanging, .replacing, [data-target]').count(),0)
+  assert.equal(await mobile.locator('#hand .slot:nth-child(2) [data-id="S2"]').count(),1)
+  assert.match(await mobile.innerText('#life'),/20 \/ 20/)
+  await mobile.reload()
+  await mobile.waitForSelector('#hand [data-id="S2"]')
+  await mobile.tap('#undo')
+  assert.equal(await mobile.locator('[data-id="SA"][data-target="exchange"]').count(),1)
+  await tap('SA')
   await tap('SA')
   await tap('D4')
   await tap('D4')
-  assert.equal(await mobile.locator('#hand [data-id="SA"]').count(),1)
+  assert.equal(await mobile.locator('#hand [data-id="SA"]').count(),0)
   assert.equal(await mobile.locator('[data-target]').count(),0)
   assert.match(await mobile.innerText('#guard'),/4 · ≤14/)
   await load(mobile, [play('S9')],['S9','HQ','H2','D9'],'peasant')
@@ -258,6 +297,30 @@ async function relics() {
   assert.match(await mobile.innerText('#result'), /banni/)
   await mobile.close()
   console.log('OK · ciblage des reliques, bannissement, échange, bonus et mouvement réduit')
+}
+
+async function migration() {
+  const p = await open()
+  await p.evaluate(order => {
+    localStorage.clear()
+    localStorage.setItem('solitaire-korrigan:lang', JSON.stringify('en'))
+    localStorage.setItem('solitaire-korrigan:game-v2', JSON.stringify({
+      role:'peasant', hero:'korrigan', order, actions:[{card:'HK'},{card:'D4',insteadOf:'C3'}]
+    }))
+  }, ['HK','D4','C3','H6',...ids.filter(id => !['HK','D4','C3','H6'].includes(id))])
+  await p.reload()
+  await p.waitForSelector('#step')
+  assert.equal(await p.title(),'Scoundrel Korrigan')
+  assert.equal(await p.getAttribute('html','lang'),'en')
+  assert.match(await p.innerText('#guard'),/4 · ≤14/)
+  await p.click('#undo')
+  await p.focus('[data-id="C3"]')
+  await p.keyboard.press('Enter')
+  await p.reload()
+  await p.waitForSelector('#step')
+  assert.equal(await p.locator('[data-id="C3"]').count(),0)
+  assert.equal(await p.locator('[data-id="D4"]').count(),1)
+  await p.close()
 }
 
 async function gestures() {
@@ -341,6 +404,7 @@ async function mobile() {
 try {
   if (captures) await mkdir(captures, { recursive: true })
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_BIN })
+  await migration()
   await relics()
   await desktop()
   await gestures()

@@ -10,8 +10,8 @@ export function previewEffect(game: Game, id: string) {
   const effect = cards[id].effect
   if (effect !== 'banish' && effect !== 'boost' && effect !== 'exchange') return
   const rest = visible(game).filter(key => key !== id)
+  if (effect === 'exchange') return game.deck.length ? 'exchange' : 'noSwap'
   if (rest.length < 2 && game.deck.length) return 'expires'
-  if (effect === 'exchange' && rest.length < 2) return 'noSwap'
   if (effect === 'banish' && !rest.some(key => cards[key].kind === 'monster')) return 'noMonster'
   if (effect === 'boost') {
     if (!game.role.canHeal) return 'noHealing'
@@ -29,9 +29,9 @@ function update(element: Element, markup: string) {
   }
 }
 
-export function paintTargets(game: Game, current?: string, insteadOf?: string) {
+export function paintTargets(game: Game, current?: string) {
   const active = phase(game) === 'play'
-  const swapping = active && game.exchange && visible(game).length > 1
+  const swapping = active && game.exchange
   const pending = active && !swapping && current ? previewEffect(game, current) : undefined
   const exchange = swapping || pending === 'exchange'
   const banish = active && (game.banish || pending === 'banish')
@@ -51,13 +51,9 @@ export function paintTargets(game: Game, current?: string, insteadOf?: string) {
     let tag = '', tint = ''
     if (exchange && !(pending === 'exchange' && current === id)) {
       tint = 'exchange'
-      tag = icon('swap') + t(insteadOf ? 'play' : 'leaveHere')
-      if (insteadOf === id) {
-        tint = 'pinned'
-        tag = icon('pin') + t('stays')
-      }
+      tag = icon('swap') + t('exchangeLabel')
     }
-    if (!exchange || (insteadOf && insteadOf !== id)) {
+    if (!exchange) {
       if (banish && kind === 'monster') {
         tint = 'banish'
         tag = icon('flame') + t('burn')

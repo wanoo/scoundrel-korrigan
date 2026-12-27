@@ -139,19 +139,59 @@ for (const suit of ['H','D']) {
     const boost = initial('S10 '+suit+'Q H2 C3','cleric')
     assert.equal(run(boost,'S10',suit+'Q','H2').life,14)
     assert.equal(run(boost,'S10','C3',suit+'Q','draw').boost,false)
-    const king = run(initial(suit+'K D4 C3 H6'),suit+'K')
+    const king = run(initial(suit+'K D4 C3 H6 SA'),suit+'K')
     assert.equal(run(king,'D4'),king)
-    assert.equal(run(king,{card:'D4',insteadOf:'D4'}),king)
-    const swap = run(king,{card:'D4',insteadOf:'C3'})
-    assert.equal(swap.weapon,'D4')
-    assert.deepEqual(visible(swap),['C3','H6'])
+    const swap = run(king,{card:'C3',swap:true})
+    assert.equal(swap.life,20)
+    assert.deepEqual(swap.hand,[null,'D4','SA','H6'])
+    assert.deepEqual(swap.deck,[...king.deck.slice(1),'C3'])
+    assert.equal(remaining(swap),remaining(king))
     assert.equal(swap.exchange,false)
+    assert.equal(run(swap,{card:'SA',swap:true}),swap)
+    assert.equal(run(swap,'SA').life,6)
     const retreat = run(initial(suit+'J C3 H3 C6','fighter'),suit+'J')
     assert.equal(phase(retreat),'draw')
     assert.deepEqual(retreat.deck.slice(-3),['C3','H3','C6'])
     assert.equal(remaining(move(retreat,'draw')),51)
   })
 }
+
+test('roi en troisième position, carte conservée, dernière pioche et pioche vide', () => {
+  const g = run(initial('D6 H2 HK S3 DA'),'D6','H2','HK')
+  assert.equal(phase(g),'play')
+  assert.equal(run(g,'draw'),g)
+  const next = run({...g,deck:['DA'],kept:'S3'},{card:'S3',swap:true})
+  assert.equal(next.kept,null)
+  assert.equal(next.banish,false)
+  assert.equal(phase(next),'draw')
+  assert.deepEqual(run(next,'draw').hand,['S3',null,null,'DA'])
+  const end = run({...g,hand:['DK','C2',null,null],deck:[],exchange:false},'DK')
+  assert.equal(end.exchange,false)
+  assert.equal(run(end,'C2').life,20)
+})
+
+test('le roi ne déclenche ni carte écartée ni pouvoir en attente', () => {
+  const g = run(initial('HA HK SA HJ D7'),'HA','HK')
+  const after = run(g,{card:'SA',swap:true})
+  assert.ok(after.banish)
+  assert.equal(after.life,20)
+  assert.equal(after.weapon,null)
+  assert.deepEqual(visible(run(g,{card:'HJ',swap:true})),['SA','D7'])
+  const q = run(initial('HQ DK H2 S3 D7'),'HQ','DK')
+  const swapped = run({...q,life:8},{card:'H2',swap:true})
+  assert.ok(swapped.boost)
+  assert.equal(swapped.life,8)
+})
+
+test('anciennes sauvegardes avec roi résolu ou expiré', () => {
+  const save = {role:'peasant',order:order(['HK','D4','C3','H6'])}
+  const played = replay({...save,actions:[{card:'HK'},{card:'D4',insteadOf:'C3'}]})
+  assert.deepEqual(visible(played),['C3','H6'])
+  assert.equal(played.weapon,'D4')
+  const expired = replay({...save,actions:[{card:'C3'},{card:'D4'},{card:'HK'},'draw']})
+  assert.equal(expired.kept,'H6')
+  assert.equal(expired.exchange,false)
+})
 
 test('retraite tardive, main incomplète et dernier monstre obligatoire', () => {
   const g = { ...start(ids,'peasant'), deck:[], hand:['HJ','SA','C7',null] }
@@ -203,10 +243,10 @@ test('600 donnes reproductibles sans perte ni duplication', () => {
       assert.equal(new Set([...hand,...g.deck]).size,remaining(g))
       if (['lost','won'].includes(phase(g))) break
       const a = phase(g) === 'draw' ? 'draw' : canFlee(g) && random()<.2 ? 'flee' :
-        {card:hand[0],insteadOf:g.exchange ? hand[1] : undefined}
+        {card:hand[0],swap:g.exchange}
       const next = move(g,a)
       assert.notEqual(next,g)
-      assert.equal(remaining(next),remaining(g)-(typeof a === 'string'?0:1))
+      assert.equal(remaining(next),remaining(g)-(typeof a === 'string' || a.swap ? 0 : 1))
       g = next
     }
     assert.ok(['won','lost'].includes(phase(g)))

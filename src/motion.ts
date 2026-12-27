@@ -24,48 +24,74 @@ function offset(from: DOMRect, to: DOMRect) {
   return `translate(${from.x + from.width / 2 - to.x - to.width / 2}px, ${from.y + from.height / 2 - to.y - to.height / 2}px)`
 }
 
+const exchangeDelay = 185
+const travel = 335
+const pauseBeforeFlip = 50
+const flip = 285
+export const exchangeTime = exchangeDelay + travel + pauseBeforeFlip + flip
+
 // All incoming cards land on their backs before the first one turns over.
-export function dealCard(card: HTMLElement, deck: HTMLElement, index: number, count: number, delay = 0) {
+export function dealCard(card: HTMLElement, deck: HTMLElement, index: number, count: number, delay = 0, swapped = false) {
   if (reduced()) return
   const start = deck.getBoundingClientRect()
   const end = card.parentElement!.getBoundingClientRect()
-  const travel = 335
   const stagger = 75
-  const pause = (count - index - 1) * stagger + 50 + index * 52
-  const duration = travel + pause + 285
+  const pause = (count - index - 1) * stagger + pauseBeforeFlip + index * 52
+  const duration = travel + pause + flip
+  if (swapped) {
+    delay = exchangeDelay
+    card.classList.add('replacing')
+  }
   card.inert = true
   const animation = card.animate([
     { transform: offset(start, end) + ` rotate(-5deg) rotateY(180deg) scale(${deck.offsetWidth / end.width})` },
-    { transform: 'translateY(-5%) rotate(2deg) rotateY(180deg)', offset: travel * .72 / duration },
+    { transform: swapped ? 'translateY(-14%) rotate(7deg) rotateY(180deg)' : 'translateY(-5%) rotate(2deg) rotateY(180deg)', offset: travel * .72 / duration },
     { transform: 'rotateY(180deg)', offset: travel / duration },
     { transform: 'rotateY(180deg)', offset: (travel + pause) / duration },
     { transform: 'translateY(-4%) rotateY(90deg) scale(1.055)', offset: 1 - 140 / duration },
     { transform: 'rotateY(0)' }
   ], { duration, delay: delay + index * stagger, fill: 'backwards', easing: 'linear' })
-  animation.onfinish = animation.oncancel = () => { card.inert = false }
+  animation.onfinish = animation.oncancel = () => {
+    card.classList.remove('replacing')
+    card.inert = false
+  }
 }
 
 // Fly copies back to the pile so drawing or undoing immediately stays safe.
-export function returnCards(deck: HTMLElement) {
+export function returnCards(deck: HTMLElement, single?: HTMLButtonElement) {
   if (reduced()) return
   const end = deck.getBoundingClientRect()
-  document.querySelectorAll<HTMLElement>('#hand .card:not(.leaving)').forEach((card, index) => {
-    const from = card.parentElement!.getBoundingClientRect()
+  const outgoing = single ? [single] : document.querySelectorAll<HTMLElement>('#hand .card:not(.leaving)')
+  outgoing.forEach((card, index) => {
+    const origin = card.classList.contains('dragging') ? card : card.parentElement!
+    const from = origin.getBoundingClientRect()
     const ghost = document.createElement('div')
-    ghost.className = 'returning'
+    ghost.className = single ? 'returning exchanging' : 'returning'
     ghost.setAttribute('aria-hidden', 'true')
     Object.assign(ghost.style, {
       left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px'
     })
     const copy = document.createElement('div')
     copy.className = card.className + ' leaving'
+    copy.classList.remove('dragging', 'selected')
+    copy.dataset.suit = card.dataset.suit
     copy.innerHTML = card.innerHTML
     ghost.append(copy)
     document.body.append(ghost)
-    copy.animate([
-      { transform: 'rotateY(0)' },
-      { transform: offset(end, from) + ` rotate(-4deg) rotateY(180deg) scale(${deck.offsetWidth / from.width})` }
-    ], { duration: 350, delay: index * 40, easing: 'ease-in-out', fill: 'backwards' }).onfinish = () => ghost.remove()
+    const back = offset(end, from) + ` rotate(-4deg) rotateY(180deg) scale(${deck.offsetWidth / from.width})`
+    const frames: Keyframe[] = [{ transform: 'rotateY(0)' }]
+    if (single) {
+      const halfway = new DOMRect((from.x + end.x) / 2, (from.y + end.y) / 2 + from.height * .18,
+        (from.width + end.width) / 2, (from.height + end.height) / 2)
+      frames.push(
+        { transform: offset(halfway, from) + ' rotate(-12deg) rotateY(105deg) scale(.83)', offset: .46 },
+        { transform: back + ' translateY(9%)', offset: .83, opacity: 1 }
+      )
+    }
+    frames.push({ transform: back, opacity: single ? 0 : 1 })
+    copy.animate(frames, {
+      duration: single ? 510 : 350, delay: index * 40, easing: 'ease-in-out', fill: 'backwards'
+    }).onfinish = () => ghost.remove()
   })
 }
 
@@ -94,13 +120,14 @@ export function react(target: HTMLElement, negative = false) {
     { duration: 360, delay: 145, easing: 'ease-out' })
 }
 
-export function draggable(card: HTMLButtonElement, hint: (label?: string) => void, play: () => void) {
+export function draggable(card: HTMLButtonElement, hint: (label?: string) => void, play: () => void, pile: () => HTMLElement | undefined) {
+  let target = team
   let down: PointerEvent | undefined
   let moved = false
   let over = false
   const clear = () => {
     down = undefined
-    team.classList.remove('target', 'ready')
+    target.classList.remove('target', 'ready')
     card.classList.remove('dragging')
     card.style.translate = ''
     hint()
@@ -119,16 +146,17 @@ export function draggable(card: HTMLButtonElement, hint: (label?: string) => voi
     if (!moved) {
       moved = true
       card.getAnimations().forEach(animation => animation.cancel())
-      team.classList.add('target')
+      target = pile() ?? team
+      target.classList.add('target')
       card.classList.add('dragging')
       if (settings.sound) rustle()
     }
-    const rect = team.getBoundingClientRect()
+    const rect = target.getBoundingClientRect()
     over = e.clientX >= rect.left - 10 && e.clientX <= rect.right + 10 &&
       e.clientY >= rect.top - 15 && e.clientY <= rect.bottom + 10
     card.style.translate = `${dx}px ${dy}px`
-    team.classList.toggle('ready', over)
-    hint(t(over ? 'drop' : 'drag'))
+    target.classList.toggle('ready', over)
+    hint(t(target === team ? (over ? 'drop' : 'drag') : (over ? 'dropSwap' : 'dragSwap')))
   }
   const cancel = () => {
     if (!down) return

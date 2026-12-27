@@ -19,7 +19,7 @@ import { burnCard, burnTime } from './banish.ts'
 import { paintTargets, previewEffect } from './relics.ts'
 import { i18n, reduced, settings, store, t } from './preferences.ts'
 import { dialog, help, modal } from './dialogs.ts'
-import { collect, dealCard, draggable, react, returnCards, setScene } from './motion.ts'
+import { collect, dealCard, draggable, exchangeTime, react, returnCards, setScene } from './motion.ts'
 
 const $ = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!
 const deck = $<HTMLButtonElement>('#deck')
@@ -42,7 +42,6 @@ let drawTimer: number | undefined
 let result = ''
 let feedback = ''
 let selected: string | undefined
-let insteadOf: string | undefined
 let bare = false
 function describe(before: Game, after: Game, action: Action) {
   if (action === 'draw' || action === 'flee') return ''
@@ -50,6 +49,7 @@ function describe(before: Game, after: Game, action: Action) {
   const delta = after.life - before.life
   const life = t('lifeDelta', { n: delta > 0 ? '+' + delta : String(delta) })
   if (action === 'heal') return life
+  if (action.swap) return t('toBottom', { name: nameOf(action.card) })
   const c = cards[action.card]
   if (c.kind === 'weapon') return t('equip', { n: power(after) })
   if (c.kind === 'relic') return t(previewEffect(before, action.card) ?? c.effect!)
@@ -63,24 +63,20 @@ function describe(before: Game, after: Game, action: Action) {
 }
 
 function choose(id: string) {
-  return { card: id, bare: bare && canBlock(game, cards[id]), insteadOf }
-}
-function swapping() {
-  return game.exchange && visible(game).length > 1
+  return game.exchange ? { card: id, swap: true } : { card: id, bare: bare && canBlock(game, cards[id]) }
 }
 function showPreview(id?: string) {
   const current = id ?? selected
-  const action = current && (!swapping() || (insteadOf && insteadOf !== current)) ? choose(current) : null
+  const action = current ? choose(current) : null
   const next = action ? move(game, action) : game
   const meter = $('#life')
   const diff = next.life - game.life
   meter.classList.toggle('gain', diff > 0)
   meter.classList.toggle('cost', diff < 0)
   meter.dataset.delta = diff > 0 ? '+' + diff : String(diff)
-  previewFight(!!current && cards[current].kind === 'monster' && phase(game) === 'play')
-  paintTargets(game, current, insteadOf)
-  message.textContent = action ? describe(game, next, action) :
-    current && current === insteadOf ? t('unpin') : feedback
+  previewFight(!game.exchange && !!current && cards[current].kind === 'monster' && phase(game) === 'play')
+  paintTargets(game, current)
+  message.textContent = action ? describe(game, next, action) : feedback
 }
 
 function play(action: Action) {
@@ -88,42 +84,39 @@ function play(action: Action) {
   if (next === game) return
   const keyboard = document.activeElement?.matches('button:focus-visible, #instruction:focus')
   const old = game
-  const burned = typeof action === 'object' && old.banish && cards[action.card].kind === 'monster'
+  const swapped = typeof action === 'object' && action.swap === true
+  const burned = typeof action === 'object' && !swapped && old.banish && cards[action.card].kind === 'monster'
   const burning = !reduced() && (burned || !!document.querySelector('.flames'))
   feedback = describe(old, next, action)
   if (action === 'flee') {
     returnCards(deck)
     slots.forEach(slot => slot.replaceChildren())
   }
-  if (typeof action === 'object') {
+  if (swapped) {
+    returnCards(deck, $<HTMLButtonElement>(`#hand [data-id="${action.card}"]`))
+  } else if (typeof action === 'object') {
     const kind = cards[action.card].kind
     const target = old.dodge !== next.dodge ? '#hero' :
       kind === 'weapon' || old.limit !== next.limit ? '#guard' : kind === 'relic' ? '#role' : '#life'
     const button = $<HTMLButtonElement>(`#hand [data-id="${action.card}"]`)
     if (burned) burnCard(button)
     else collect(button, $(target))
-    if (action.insteadOf) {
-      const kept = $(`#hand [data-id="${action.insteadOf}"]`)
-      react(kept)
-      feedback = t('swapResult', { kept: nameOf(action.insteadOf), played: nameOf(action.card) })
-    }
     if (cards[action.card].effect === 'retreat') returnCards(deck)
-    insteadOf = undefined
     if (kind === 'monster' || kind === 'weapon') bare = false
   }
   if (action !== 'draw') {
     const diff = next.life - old.life
-    result = burned ? t('banishedShort') : diff ? t('points', { n: diff > 0 ? '+' + diff : diff }) :
+    result = swapped ? t('swapResult') : burned ? t('banishedShort') : diff ? t('points', { n: diff > 0 ? '+' + diff : diff }) :
       old.weapon && !next.weapon ? t('broken') :
       typeof action === 'object' && cards[action.card].kind === 'heal' ? feedback : ''
   }
   save.actions.push(action)
   game = next
-  const relic = typeof action === 'object' ? cards[action.card].kind === 'relic' :
+  const relic = typeof action === 'object' ? !swapped && cards[action.card].kind === 'relic' :
     (action === 'draw' || action === 'flee') &&
       visible(game).some(id => id !== game.kept && cards[id].kind === 'relic')
   faces(game, game.life < old.life ? 'hurt' : game.life > old.life ? 'smile' : relic ? 'surprise' : undefined)
-  render(old, action === 'flee', burning)
+  render(old, action === 'flee', burning, swapped)
   const mode = phase(game)
   if (mode === 'won' || mode === 'lost') {
     if (burning) drawTimer = window.setTimeout(() => {
@@ -137,6 +130,7 @@ function play(action: Action) {
   if (settings.sound) {
     if (action === 'draw' || action === 'flee') rustle(visible(game).length)
     else if (mode === 'won') chime([392, 494, 587, 784])
+    else if (swapped) { rustle(2); chime([392, 587]) }
     else if (burned) { rustle(2); chime([659, 494, 330]) }
     else if (game.life < old.life) chime([220, 147])
     else if (relic || game.life > old.life || typeof action === 'string') chime([494, 659])
@@ -155,11 +149,6 @@ function focusCard() {
 }
 
 function pick(id: string) {
-  if (swapping() && (!insteadOf || insteadOf === id)) {
-    insteadOf = insteadOf ? undefined : id
-    render(game)
-    return
-  }
   play(choose(id))
 }
 
@@ -175,13 +164,11 @@ function makeCard(id: string, position: number) {
   button.onpointerleave = () => { if (!button.classList.contains('dragging')) showPreview() }
   button.onclick = event => {
     const touch = event.pointerType === 'touch' || (event.detail && matchMedia('(hover: none)').matches)
-    if (swapping() && (!insteadOf || insteadOf === id)) { pick(id); return }
     if (touch && selected !== id) {
       selected = id
       $('.table').querySelector('.selected')?.classList.remove('selected')
       button.classList.add('selected')
-      const verb = game.banish && cards[id].kind === 'monster' ? 'burn' : 'play'
-      promptButton(t(verb) + ' · ' + nameOf(id), () => pick(id))
+      renderPrompt()
       showPreview(id)
     } else pick(id)
   }
@@ -204,11 +191,11 @@ function makeCard(id: string, position: number) {
       renderPrompt()
       showPreview()
     }
-  }, () => pick(id))
+  }, () => pick(id), () => game.exchange ? deck : undefined)
   return button
 }
 
-function renderHand(old?: Game, fled = false) {
+function renderHand(old?: Game, fled = false, swapped = false) {
   const mode = phase(game)
   const incoming = visible(game).filter(id => fled || !old || !old.hand.includes(id))
   let index = 0
@@ -222,21 +209,19 @@ function renderHand(old?: Game, fled = false) {
     const button = existing ?? makeCard(id, i)
     const held = mode === 'draw' || game.kept === id
     button.classList.toggle('held', held)
-    if (swapping()) button.setAttribute('aria-pressed', String(insteadOf === id))
-    else button.removeAttribute('aria-pressed')
     button.classList.remove('selected')
     button.disabled = mode !== 'play'
     const { rank, kind, value, suit } = cards[id]
     const label = [rankOf(rank), t(suit), nameOf(id), t(kind), value]
     if (held) label.push(t('keep'))
     if (!button.disabled) {
-      if (swapping() && (!insteadOf || insteadOf === id)) label.push(t(insteadOf ? 'unpin' : 'setAside'))
-      else label.push(describe(game, move(game, choose(id)), choose(id)))
+      const action = choose(id)
+      label.push(describe(game, move(game, action), action))
     }
     button.setAttribute('aria-label', label.filter(Boolean).join(', '))
     if (!existing) {
       slot.replaceChildren(button)
-      if (incoming.includes(id)) dealCard(button, deck, index++, incoming.length, fled ? 310 : 0)
+      if (incoming.includes(id)) dealCard(button, deck, index++, incoming.length, fled ? 310 : 0, swapped)
     }
   })
 }
@@ -254,24 +239,25 @@ function renderPrompt() {
   if (mode === 'draw') {
     instruction.textContent = t('next') + '…'
     const held = visible(game)[0]
-    feedback = held ? t('keep') + ' · ' + nameOf(held) : t('retreat')
+    if (!$('#hand .replacing')) feedback = held ? t('keep') + ' · ' + nameOf(held) : t('retreat')
   } else if (mode === 'lost' || mode === 'won') {
     promptButton(t('replay'), selectHero)
     feedback = t(mode) + ' · ' + t('score', { n: score(game) })
   } else if (selected !== undefined) {
     const id = selected
-    promptButton(t('play') + ' · ' + nameOf(id), () => pick(id))
-  } else if (swapping()) {
-    instruction.textContent = t(insteadOf ? 'replace' : 'setAside')
-    feedback = insteadOf ? t('staysNamed', { name: nameOf(insteadOf) }) : t('swapHint')
-  } else if (game.banish || game.boost || game.exchange) {
+    const verb = game.exchange ? 'swapVerb' : game.banish && cards[id].kind === 'monster' ? 'burn' : 'play'
+    promptButton(t(verb) + ' · ' + nameOf(id), () => pick(id))
+  } else if (game.exchange) {
+    instruction.textContent = t('swapChoice')
+    feedback = t('swapHint')
+  } else if (game.banish || game.boost) {
     const monsters = visible(game).some(id => cards[id].kind === 'monster')
     const heals = visible(game).some(id => cards[id].kind === 'heal')
     const fire = game.banish && monsters
     const heal = game.boost && game.role.canHeal && !game.healed && heals
     instruction.textContent = t(fire && heal ? 'twoTargets' : fire ? 'pickMonster' : heal ? 'pickHeal' : 'noTarget')
     feedback = t(fire && heal ? 'lastChoice' : fire ? 'banishHint' : heal ? 'boost' :
-      game.exchange ? 'noSwap' : !game.role.canHeal && game.boost ? 'noHealing' : 'continueRound')
+      !game.role.canHeal && game.boost ? 'noHealing' : 'continueRound')
   } else {
     const n = Math.max(1, visible(game).length - 1)
     instruction.innerHTML = '<span class="diamonds" aria-hidden="true">' +
@@ -281,10 +267,12 @@ function renderPrompt() {
   }
 }
 
-function render(old?: Game, fled = false, burning = false) {
+function render(old?: Game, fled = false, burning = false, swapped = false) {
   selected = undefined
   window.clearTimeout(drawTimer)
-  if (phase(game) === 'draw') drawTimer = window.setTimeout(() => play('draw'), burning ? burnTime + 40 : 440)
+  const exchanging = swapped && !reduced()
+  const delay = exchanging ? exchangeTime + 160 : burning ? burnTime + 40 : 440
+  if (phase(game) === 'draw') drawTimer = window.setTimeout(() => play('draw'), delay)
   store.set(key, save)
   const mode = phase(game)
   const place = stage(game)
@@ -298,12 +286,13 @@ function render(old?: Game, fled = false, burning = false) {
   flee.disabled = !canFlee(game) || !ready
   flee.title = t(flee.disabled ? 'noFlee' : 'fleeHint')
   undo.disabled = !save.actions.length
-  deck.disabled = mode !== 'draw' || burning
+  deck.disabled = mode !== 'draw' || burning || exchanging
+  deck.classList.toggle('exchange', game.exchange)
   deck.classList.toggle('empty', !game.deck.length)
   const count = t('count', { n: game.deck.length })
   $('#count').innerHTML = icon('cards') + count
   deck.setAttribute('aria-label', [t('deck'), count, mode === 'draw' ? t('next') : ''].join(' '))
-  renderHand(old, fled)
+  renderHand(old, fled, swapped)
   renderPrompt()
   $('#life').innerHTML = icon('heart') + `<span><small>${t('life')}</small><b>${game.life}<em> / ${role.maxHealth}</em></b></span>`
   guard.disabled = !game.weapon || !ready || game.limit < 2
@@ -402,7 +391,6 @@ function refresh(initial = false) {
   result = ''
   slots.forEach(slot => slot.replaceChildren())
   feedback = ''
-  insteadOf = undefined
   bare = false
   faces(game, undefined, true)
   render(initial ? undefined : game)
@@ -423,7 +411,6 @@ undo.onclick = () => {
   save.actions.pop()
   game = replay(save)
   result = ''
-  insteadOf = undefined
   bare = false
   feedback = t('undone')
   faces(game, undefined, true)
@@ -436,12 +423,6 @@ guard.onclick = () => {
   feedback = t(bare ? 'bare' : 'weapon')
   render(game)
 }
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !dialog.open && insteadOf && document.body.classList.contains('playing')) {
-    insteadOf = undefined
-    render(game)
-  }
-})
 $('#start').onclick = selectHero
 $('#restart').onclick = () => modal('restart', '<p>' + t('resetBody') + '</p>', 'resetButton', selectHero)
 $('#hero').onclick = () => {

@@ -10,8 +10,8 @@ export default defineConfig({
     contentSecurityPolicy(),
     VitePWA({
       manifest: {
-        name: 'Solitaire Korrigan',
-        short_name: 'Korrigan',
+        name: 'Scoundrel Korrigan',
+        short_name: 'Scoundrel Korrigan',
         lang: 'fr',
         background_color: '#142331',
         theme_color: '#142331',

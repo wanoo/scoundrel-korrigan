@@ -25,7 +25,7 @@ export type Game = {
   banish: boolean
   exchange: boolean
 }
-export type Action = 'heal' | 'dodge' | 'draw' | 'flee' | { card: string, bare?: boolean, insteadOf?: string }
+export type Action = 'heal' | 'dodge' | 'draw' | 'flee' | { card: string, bare?: boolean, swap?: boolean }
 export type Save = { role: string, order: string[], actions: Action[], hero?: Hero }
 
 export function deal(random = Math.random) {
@@ -58,7 +58,7 @@ export const canBlock = (g: Game, card: Card) =>
 export function phase(g: Game) {
   if (g.life <= 0) return 'lost'
   const hand = visible(g)
-  if (hand.length > 1) return 'play'
+  if (hand.length > 1 || (g.exchange && hand.length === 1 && g.deck.length > 0)) return 'play'
   if (g.deck.length) return 'draw'
   // Only an unused final healing card can be set aside for points.
   if (!hand.length || cards[hand[0]].kind === 'heal') return 'won'
@@ -93,12 +93,21 @@ export function move(g: Game, action: Action): Game {
     return { ...g, life: Math.min(g.role.maxHealth, g.life + 3), heal: false }
   if (action === 'dodge' && g.hero === 'korrigan' && g.dodge === 'ready') return { ...g, dodge: 'armed' }
   if (!action || typeof action !== 'object' || typeof action.card !== 'string' || !g.hand.includes(action.card)) return g
-  const { card: id, insteadOf, bare = false } = action
+  const { card: id, bare = false, swap = false } = action
   const c = cards[id]
-  if (typeof bare !== 'boolean' || (bare && !canBlock(g, c))) return g
-  if (insteadOf !== undefined && (!g.exchange || typeof insteadOf !== 'string' ||
-      !g.hand.includes(insteadOf) || insteadOf === id)) return g
-  if (g.exchange && visible(g).length > 1 && insteadOf === undefined) return g
+  if (typeof bare !== 'boolean' || swap !== g.exchange) return g
+  if (swap) {
+    // The target is not played. Preserve the room and replace only its slot.
+    if (bare || !g.deck.length) return g
+    const [replacement, ...deck] = g.deck
+    deck.push(id)
+    return {
+      ...g, exchange: false, deck,
+      hand: g.hand.map(key => key === id ? replacement : key),
+      kept: g.kept === id ? null : g.kept
+    }
+  }
+  if (bare && !canBlock(g, c)) return g
   const next = { ...g, exchange: false, hand: g.hand.map(key => key === id ? null : key) }
   const value = c.value!
   switch (c.kind) {
@@ -129,7 +138,8 @@ export function move(g: Game, action: Action): Game {
       if (c.effect === 'retreat') {
         return { ...next, ...room, kept: null, deck: [...next.deck, ...visible(next)], hand: [null, null, null, null] }
       }
-      if (c.effect === 'exchange' || c.effect === 'boost' || c.effect === 'banish') next[c.effect] = true
+      if (c.effect === 'exchange') next.exchange = g.deck.length > 0
+      if (c.effect === 'boost' || c.effect === 'banish') next[c.effect] = true
   }
   return next
 }
@@ -140,6 +150,15 @@ export function replay(save: Save) {
   const hero = save.hero ?? (save.actions.includes('heal') ? 'korrigane' : 'korrigan')
   return save.actions.reduce((game, action) => {
     const legacy = save.hero === undefined && (action === 'heal' || action === 'dodge')
+    // Historical kings resolved a different visible card, or expired on a draw.
+    // Only replay understands this representation. New actions always use swap.
+    const oldChoice = action && typeof action === 'object' && 'insteadOf' in action
+    const oldDraw = action === 'draw' && visible(game).length === 1
+    if (game.exchange && (oldDraw || oldChoice)) {
+      if (oldChoice && (typeof action.insteadOf !== 'string' || !game.hand.includes(action.insteadOf) ||
+          action.insteadOf === action.card)) throw Error('Invalid king target')
+      game = { ...game, exchange: false }
+    }
     const before: Game = legacy ? { ...game, hero: action === 'heal' ? 'korrigane' : 'korrigan' } : game
     const next = move(before, action)
     if (next === before) throw Error('Invalid action')

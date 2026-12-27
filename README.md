@@ -1,4 +1,4 @@
-# Solitaire Korrigan
+# Scoundrel Korrigan
 
 A solo card game for the browser, proposed for Travelling Korrigan. Guide your chosen korrigan across Brittany and light the beacon. The game is available in English, French and Spanish. It runs offline after the first visit and saves progress on the device. No account, advertising or analytics.
 
@@ -20,7 +20,7 @@ Choose the Korrigan or the Korrigane, then pick a class. A two-round guided game
 - Spades and clubs are monsters. They cost their value in health. Jack, queen, king and ace count as 11, 12, 13 and 14.
 - Diamonds from 2 to 10 replace your weapon. Its power reduces damage down to zero. The number after ≤ is the highest monster it can block. It starts at 14 and drops to one below each blocked monster. Blocking a 2 breaks the weapon. Tap the weapon to fight barehanded next time.
 - Hearts from 2 to 10 restore health. Only one healing card per round can restore health. Discarding a card at full health preserves that opportunity.
-- Heart relics are gold and diamond relics are silver. Red jacks return the rest of the hand to the bottom. Red queens add 3 to the next heal. Red kings guide two choices. First select a card to leave on the table, then play another in its place. Tap the first card again or press Escape to change your mind. Red aces banish the next monster without using your weapon. Matching symbols mark the targets. Banished monsters burn away unless reduced motion is enabled. Effects expire on the next deal.
+- Heart relics are gold and diamond relics are silver. Red jacks return the rest of the hand to the bottom. Red queens add 3 to the next heal. Red kings let you select a card or drag it to the deck. It goes to the bottom without taking effect. The top card turns over in its place. Only the king counts as a play. If the king is third, swap the carry-over before the next deal. An empty deck means no swap. Red aces banish the next monster without using your weapon. Matching symbols mark the targets. Banished monsters burn away unless reduced motion is enabled. Effects expire on the next deal.
 - Your chosen character can use one power once per journey. The korrigan dodges one monster. The korrigane restores up to 3 health. The Berserker cannot heal.
 
 Play the last monster even if it is the only card left. A healing card left alone at the end adds its value to your remaining health. If you lose, subtract all surviving monsters' values from your final health, including any negative points.
@@ -29,7 +29,7 @@ Click a card, drag it onto your character or select it with the keyboard and pre
 
 ## Development
 
-- [Game rules](src/game.ts) are pure transitions shared by previews, play and replay. The local save `solitaire-korrigan:game-v2` stores the character, class, shuffled identifiers and actions. Undo covers the move and any resulting automatic draw. Preferences are stored separately.
+- [Game rules](src/game.ts) are pure transitions shared by previews, play and replay. The local save `scoundrel-korrigan:game-v2` stores the character, class, shuffled identifiers and actions. Undo covers the move and any resulting automatic draw. Preferences are stored separately.
 - [Card data](artwork/deck/deck.json) and [class data](artwork/duo/classes.json) include all three languages. The [portrait table](artwork/duo/class-reactions.json) maps class, character and expression to 96 WebP files.
 - [Motion](src/motion.ts), [expressions](src/faces.ts) and [audio](src/audio.ts) are independent of game progression. Six landscapes follow the number of resolved cards.
 - The game uses TypeScript, Vite, Workbox and [Korrigan Kit v0.3.0](https://github.com/TravellingKorrigan/korrigan-kit/tree/v0.3.0). The kit provides storage, localisation, installation, updates, build information and the content security policy.
