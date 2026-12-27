@@ -98,7 +98,7 @@ function play(action: Action) {
   } else if (typeof action === 'object') {
     const kind = cards[action.card].kind
     const target = old.dodge !== next.dodge ? '#hero' :
-      kind === 'weapon' || old.limit !== next.limit ? '#guard' : kind === 'relic' ? '#effects' : '#life'
+      kind === 'weapon' || old.limit !== next.limit ? '#guard' : kind === 'relic' ? '#tools' : '#life'
     const button = $<HTMLButtonElement>(`#hand [data-id="${action.card}"]`)
     if (burned) burnCard(button)
     else collect(button, $(target))

@@ -30,6 +30,15 @@ const pauseBeforeFlip = 50
 const flip = 285
 export const exchangeTime = exchangeDelay + travel + pauseBeforeFlip + flip
 
+// Browsers flatten 3D in places (Firefox inside a button, any fading parent) and would then show
+// a mirrored face. So the visible side is switched by hand when the card stands on edge, at `turn`.
+function showSides(card: Element, timing: KeyframeAnimationOptions, turn: number, toFace: boolean) {
+  const side = (name: string, before: number) => card.querySelector(name)!.animate(
+    [{ opacity: before }, { opacity: before, offset: turn }, { opacity: 1 - before, offset: turn }, { opacity: 1 - before }], timing)
+  side('.reverse', toFace ? 1 : 0)
+  side('.face', toFace ? 0 : 1)
+}
+
 // All incoming cards land on their backs before the first one turns over.
 export function dealCard(card: HTMLElement, deck: HTMLElement, index: number, count: number, delay = 0, swapped = false) {
   if (reduced()) return
@@ -44,12 +53,7 @@ export function dealCard(card: HTMLElement, deck: HTMLElement, index: number, co
   }
   card.inert = true
   const timing = { duration, delay: delay + index * stagger, fill: 'backwards', easing: 'linear' } as const
-  // Firefox flattens a button's content, so each side is shown by hand until the card stands on edge.
-  const turn = 1 - 140 / duration
-  const side = (name: string, before: number) => card.querySelector(name)!.animate(
-    [{ opacity: before }, { opacity: before, offset: turn }, { opacity: 1 - before, offset: turn }, { opacity: 1 - before }], timing)
-  side('.reverse', 1)
-  side('.face', 0)
+  showSides(card, timing, 1 - 140 / duration, true)
   const animation = card.animate([
     { transform: offset(start, end) + ` rotate(-5deg) rotateY(180deg) scale(${deck.offsetWidth / end.width})` },
     { transform: swapped ? 'translateY(-14%) rotate(7deg) rotateY(180deg)' : 'translateY(-5%) rotate(2deg) rotateY(180deg)', offset: travel * .72 / duration },
@@ -92,13 +96,14 @@ export function returnCards(deck: HTMLElement, single?: HTMLButtonElement) {
         (from.width + end.width) / 2, (from.height + end.height) / 2)
       frames.push(
         { transform: offset(halfway, from) + ' rotate(-12deg) rotateY(105deg) scale(.83)', offset: .46 },
-        { transform: back + ' translateY(9%)', offset: .83, opacity: 1 }
+        { transform: back + ' translateY(9%)', offset: .83 }
       )
     }
-    frames.push({ transform: back, opacity: single ? 0 : 1 })
-    copy.animate(frames, {
-      duration: single ? 510 : 350, delay: index * 40, easing: 'ease-in-out', fill: 'backwards'
-    }).onfinish = () => ghost.remove()
+    frames.push({ transform: back })
+    const timing = { duration: single ? 510 : 350, delay: index * 40, easing: 'ease-in-out', fill: 'both' } as const
+    if (single) ghost.animate([{ opacity: 1 }, { opacity: 1, offset: .83 }, { opacity: 0 }], timing)
+    showSides(copy, timing, single ? .4 : .5, false)
+    copy.animate(frames, timing).onfinish = () => ghost.remove()
   })
 }
 
@@ -121,12 +126,16 @@ export function collect(card: HTMLButtonElement, target: HTMLElement) {
 }
 
 // A short word rises from the counter it concerns, then fades. The message line carries the detail.
+// It lives on the body because the counters are redrawn by the next deal.
 export function toast(target: HTMLElement, text: string, good = false) {
   const note = document.createElement('span')
   note.className = good ? 'toast good' : 'toast'
   note.textContent = text
   note.setAttribute('aria-hidden', 'true')
-  target.append(note)
+  const box = target.getBoundingClientRect()
+  Object.assign(note.style, { left: box.left + box.width / 2 + 'px', top: box.top + 'px' })
+  document.querySelector('.toast')?.remove()
+  document.body.append(note)
   const still = reduced()
   note.animate([
     { opacity: still ? 1 : 0, translate: still ? '0 -30%' : '0 40%' },

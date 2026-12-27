@@ -176,8 +176,6 @@ h1 {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
   pointer-events: none;
 }
 .reverse {
@@ -186,9 +184,8 @@ h1 {
   box-shadow: 0 2px #cbb182, 0 4px #a0805c, 0 14px 20px #021016a1;
   transform: rotateY(180deg);
 }
-/* A dealt card switches sides by opacity (see dealCard): Firefox cannot hide the back of a button's content. */
-button.card > :is(.face, .reverse) { backface-visibility: visible; -webkit-backface-visibility: visible }
-button.card > .reverse { opacity: 0 }
+/* The back shows only while a card turns: motion.ts switches sides by opacity, not by 3D culling. */
+.reverse { opacity: 0 }
 .face {
   background: radial-gradient(ellipse, #fff4d8 54%, #fceec9 72%, #edd29e);
   box-shadow: 0 1px 0 1px #dfc087, 0 3px 0 1px #a27a45, 0 12px 20px #01101380, inset 0 0 4px 2px #fff3d0;
@@ -849,12 +846,8 @@ dialog:has(#lesson) { width: min(94vw,860px) }
 }
 
 .toast {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 100%;
-  margin: auto;
-  width: max-content;
+  position: fixed;
+  transform: translate(-50%, -100%);
   z-index: 9;
   pointer-events: none;
   padding: .15em .8em;
