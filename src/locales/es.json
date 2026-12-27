@@ -50,6 +50,7 @@
   "last": "Último tramo",
   "help": "Reglas y opciones",
   "language": "Idioma",
+  "music": "Música de fondo",
   "reduce": "Reducir el movimiento",
   "goal": "Llega al faro con al menos un punto de vida. Completa las 52 cartas. Si la última es una cura, suma su valor a tu vida para puntuar.",
   "rules": "Juega tres cartas y conserva la cuarta. Antes de empezar puedes devolver las cuatro al fondo del mazo. Solo el Tramposo puede huir dos veces seguidas. El Guerrero no puede huir.",

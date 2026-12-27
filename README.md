@@ -25,7 +25,7 @@ Choose the Korrigan or the Korrigane, then pick a class. A two-round guided game
 
 Play the last monster even if it is the only card left. A healing card left alone at the end adds its value to your remaining health. If you lose, subtract all surviving monsters' values from your final health, including any negative points.
 
-Click a card, drag it onto your character or select it with the keyboard and press Enter. Tap twice on a touch screen. Return a dragged card outside the target to cancel. Use the curved arrow to undo. The help menu includes language, the tutorial and reduced motion.
+Click a card, drag it onto your character or select it with the keyboard and press Enter. Tap twice on a touch screen. Return a dragged card outside the target to cancel. Use the curved arrow to undo. The help menu includes language, the tutorial, reduced motion and a background music slider. Set the slider to zero to keep only the sound effects. The speaker button mutes all sound.
 
 ## Development
 
@@ -44,5 +44,7 @@ The check runs the Node tests, TypeScript, the production build and Chromium sce
 ## Credits and review
 
 Card mechanics draw on [Scoundrel by Zach Gage and Kurt Bieg (2011)](http://stfj.net/art/2011/Scoundrel.pdf) and the classes and relics in [Scoundrel+](https://scoundrel-game.com/). The coastal journey, companion powers and illustration set belong to this proposal.
+
+[Sous les chênes](public/audio/sous-les-chenes.mp3) is a 64-second instrumental loop generated with Sound for this game and edited to join on the beat. It is cached locally with the artwork and pauses when the page is hidden.
 
 The two characters are based on [Horacio Gonzalez’s illustration for Pebble Tide](https://github.com/TravellingKorrigan/travellingkorrigan-com/blob/73782d1aaa8582495ac41e5e45e128c2c631561f/img/games/pebble-tide/korrigans.webp). The artwork includes generated illustrations and adaptations of that reference. Please confirm the illustrations and permission to publish the characters with Horacio before release. [Third-party notices](public/NOTICE.txt) cover the kit, fonts and Workbox.

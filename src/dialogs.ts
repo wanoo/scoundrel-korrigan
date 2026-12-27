@@ -1,6 +1,7 @@
 import { isLang, LANGUAGES } from '@travellingkorrigan/kit/i18n'
 import { InstallOffer } from '@travellingkorrigan/kit/install'
 import { i18n, settings, store, t } from './preferences.ts'
+import { updateMusic } from './audio.ts'
 import { icon } from './icons.ts'
 
 declare const __APP_VERSION__: string
@@ -34,6 +35,7 @@ export function help(refresh: () => void) {
     `<p class="rule">${icon(shape)}<span><b>${t(name)}</b> · ${t(name + 'Rule')}</span></p>`
   modal('help', `
     <label>${t('language')}<select id="lang">${options}</select></label>
+    <label>${t('music')}<input id="music" type="range" min="0" max="100" step="1"></label>
     <label>${t('reduce')}<input id="reduce" type="checkbox"></label>
     <button class="lesson-link" data-tutorial>${t('tutorial')}</button>
     <p>${t('goal')}</p><p>${t('rules')}</p>
@@ -48,6 +50,13 @@ export function help(refresh: () => void) {
     refresh()
     help(refresh)
     content.querySelector<HTMLElement>('#lang')!.focus()
+  }
+  const music = content.querySelector<HTMLInputElement>('#music')!
+  music.valueAsNumber = settings.music
+  music.oninput = () => {
+    settings.music = music.valueAsNumber
+    store.set('music', settings.music)
+    updateMusic()
   }
   const reduce = content.querySelector<HTMLInputElement>('#reduce')!
   reduce.checked = settings.reduce

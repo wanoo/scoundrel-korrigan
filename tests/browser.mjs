@@ -299,6 +299,41 @@ async function relics() {
   console.log('OK · ciblage des reliques, bannissement, échange, bonus et mouvement réduit')
 }
 
+async function music() {
+  const page = await open({ viewport: {width:390,height:844}, isMobile:true, hasTouch:true })
+  const playing = () => page.waitForFunction(() => {
+    const theme = document.querySelector('#theme')
+    return !theme.paused && theme.currentTime > .1
+  })
+  const paused = () => page.locator('#theme').evaluate(el => el.paused)
+  await page.evaluate(async () => { await navigator.serviceWorker.ready })
+  assert.ok(await paused())
+  await page.context().setOffline(true)
+  await page.reload()
+  await page.tap('#start')
+  await playing()
+  const [loop, duration] = await page.locator('#theme').evaluate(el => [el.loop, el.duration])
+  assert.ok(loop && Math.abs(duration - 64) < .1)
+  await page.tap('#sound')
+  assert.ok(await paused())
+  await page.tap('#sound')
+  await playing()
+  await page.tap('#help')
+  await page.locator('#music').focus()
+  await page.keyboard.press('Home')
+  assert.ok(await paused())
+  await page.reload()
+  await page.tap('#start')
+  await page.tap('#help')
+  assert.equal(await page.inputValue('#music'), '0')
+  assert.ok(await paused())
+  await page.locator('#music').focus()
+  await page.keyboard.press('ArrowRight')
+  await playing()
+  await page.close()
+  console.log('OK · musique hors ligne, volume mémorisé et coupure du son')
+}
+
 async function migration() {
   const p = await open()
   await p.evaluate(order => {
@@ -404,6 +439,7 @@ async function mobile() {
 try {
   if (captures) await mkdir(captures, { recursive: true })
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_BIN })
+  await music()
   await migration()
   await relics()
   await desktop()

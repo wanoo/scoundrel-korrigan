@@ -14,7 +14,7 @@ import { cardButton, nameOf, rankOf } from './card.ts'
 import { tutorial } from './tutorial.ts'
 import { faces, previewFight } from './faces.ts'
 import { icon, triskel } from './icons.ts'
-import { chime, rustle } from './audio.ts'
+import { chime, rustle, updateMusic } from './audio.ts'
 import { burnCard, burnTime } from './banish.ts'
 import { paintTargets, previewEffect } from './relics.ts'
 import { i18n, reduced, settings, store, t } from './preferences.ts'
@@ -128,6 +128,7 @@ function play(action: Action) {
     else focusCard()
   }
   if (settings.sound) {
+    if (action !== 'draw') updateMusic()
     if (action === 'draw' || action === 'flee') rustle(visible(game).length)
     else if (mode === 'won') chime([392, 494, 587, 784])
     else if (swapped) { rustle(2); chime([392, 587]) }
@@ -401,6 +402,7 @@ for (const name of ['help', 'restart', 'undo', 'close'] as const) $('#' + name).
 $('#sound').onclick = () => {
   settings.sound = !settings.sound
   store.set('sound', settings.sound)
+  updateMusic()
   soundIcon()
   if (settings.sound) chime([494, 659])
 }
@@ -423,7 +425,10 @@ guard.onclick = () => {
   feedback = t(bare ? 'bare' : 'weapon')
   render(game)
 }
-$('#start').onclick = selectHero
+$('#start').onclick = () => {
+  updateMusic()
+  selectHero()
+}
 $('#restart').onclick = () => modal('restart', '<p>' + t('resetBody') + '</p>', 'resetButton', selectHero)
 $('#hero').onclick = () => {
   const power = game.hero === 'korrigan' ? 'dodge' : 'heal'

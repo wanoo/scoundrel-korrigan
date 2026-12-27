@@ -19,7 +19,9 @@ const lang = store.get('lang')
 i18n.setLang(isLang(lang) ? lang : detectLang(navigator.languages))
 export const t = i18n.t
 const system = matchMedia('(prefers-reduced-motion: reduce)')
+const volume = store.get('music')
 export const settings = {
+  music: typeof volume === 'number' && volume >= 0 && volume <= 100 ? volume : 35,
   sound: store.get('sound') !== false,
   reduce: store.get('reduce') === true
 }

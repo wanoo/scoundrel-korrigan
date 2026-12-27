@@ -1,4 +1,33 @@
+import { settings } from './preferences.ts'
+
 let context: AudioContext | undefined
+const theme = document.querySelector<HTMLAudioElement>('#theme')!
+let musicGain: GainNode | undefined
+
+// Use a single local track and keep the music level independent of the card sounds.
+export function updateMusic() {
+  if (!settings.sound || !settings.music || document.hidden) {
+    theme.pause()
+    return
+  }
+  if (!window.AudioContext) return
+  const ctx = context ??= new AudioContext()
+  if (!musicGain) {
+    musicGain = ctx.createGain()
+    ctx.createMediaElementSource(theme).connect(musicGain).connect(ctx.destination)
+  }
+  if (ctx.state === 'suspended') void ctx.resume()
+  const gain = musicGain.gain
+  if (theme.paused) gain.setValueAtTime(0, ctx.currentTime)
+  gain.setTargetAtTime(settings.music / 100, ctx.currentTime, theme.paused ? .35 : .04)
+  if (theme.paused) void theme.play().catch(() => {
+    // Some mobile browsers require another gesture after returning to the tab.
+  })
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (musicGain) updateMusic()
+})
 
 export function chime(notes: number[]) {
   if (!window.AudioContext) return

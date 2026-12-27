@@ -504,6 +504,7 @@ dialog label {
   gap: 12px;
 }
 dialog input { width: 20px; height: 20px; accent-color: var(--gold); flex-shrink: 0 }
+dialog #music { width: min(35vw, 160px); cursor: pointer }
 dialog select {
   color: #fff4d8;
   background: #111e2a;

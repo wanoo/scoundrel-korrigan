@@ -21,7 +21,7 @@ export default defineConfig({
           { src: 'icon.png', sizes: '512x512', type: 'image/png' }
         ]
       },
-      workbox: { globPatterns: ['**/*.{html,js,css,woff,woff2,webp,png}'] }
+      workbox: { globPatterns: ['**/*.{html,js,css,woff,woff2,webp,png,mp3}'] }
     })
   ]
 })
