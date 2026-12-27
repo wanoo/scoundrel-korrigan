@@ -232,19 +232,24 @@ test('600 donnes reproductibles sans perte ni duplication', () => {
   let seed = 937
   const random = () => (seed = seed * 16807 % 2147483647) / 2147483647
   for (const role of classes) for (let i=0;i<100;i++) {
-    let g = start(deal(random),role.id)
-    for (let turn=0;turn<150;turn++) {
+    const order = deal(random), hero = i % 2 ? 'korrigan' : 'korrigane', actions = []
+    let g = start(order,role.id,hero)
+    for (let turn=0; turn<400 && !['lost','won'].includes(phase(g)); turn++) {
       const hand = visible(g)
       assert.equal(new Set([...hand,...g.deck]).size,remaining(g))
-      if (['lost','won'].includes(phase(g))) break
-      const a = phase(g) === 'draw' ? 'draw' : canFlee(g) && random()<.2 ? 'flee' :
-        {card:hand[0],swap:g.exchange}
+      // Try every kind of move and keep the legal ones: powers, flight, swaps and bare hands included.
+      const legal = ['draw','flee','heal','dodge',...hand.flatMap(card => [{card,swap:g.exchange},{card,bare:true}])]
+        .filter(a => move(g,a) !== g)
+      assert.ok(legal.length)
+      const a = legal[Math.floor(random()*legal.length)]
       const next = move(g,a)
-      assert.notEqual(next,g)
       assert.equal(remaining(next),remaining(g)-(typeof a === 'string' || a.swap ? 0 : 1))
+      assert.ok(next.life <= role.maxHealth)
+      actions.push(a)
       g = next
     }
     assert.ok(['won','lost'].includes(phase(g)))
+    assert.deepEqual(replay({role:role.id,hero,order,actions}),g)
   }
 })
 test('les trois langues ont les mêmes clés et les mêmes paramètres', () => {

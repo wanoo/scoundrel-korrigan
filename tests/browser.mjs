@@ -102,7 +102,7 @@ async function desktop() {
   assert.match(await p.innerText('#message'), /-9 vie/)
   await click('#guard')
   await card('S9').click()
-  assert.equal(await p.innerText('.toast'), '-1 PV')
+  assert.equal(await p.innerText('body > .toast'), '-1 PV')
   assert.match(await p.innerText('#life'), /16/)
   assert.match(await p.getAttribute('#hero img','src'), /korrigan\/reactions\/rogue\/hurt/)
   await p.context().setOffline(true)
@@ -140,8 +140,8 @@ async function desktop() {
   assert.equal(await p.evaluate(k => localStorage.getItem(k),key),before)
   await load(p,[],['H3','S9','H4','D7','S2','C3','H5'],'peasant')
   for (const id of ['H3','S9','H4']) await card(id).click()
+  assert.equal(await p.innerText('body > .toast'), '+4 PV')
   await p.waitForSelector('[data-id="S2"]')
-  assert.equal(await p.innerText('.toast'), '+4 PV')
   assert.match(await p.innerText('#life'), /15 \/ 20/)
   await card('D7').click()
   await card('S2').click()
@@ -351,7 +351,6 @@ async function tabs() {
 async function gestures() {
   const p = await open({ viewport: { width: 1280, height: 720 }, reducedMotion: 'no-preference' })
   await load(p)
-  assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('#hand .card[inert] .face')).opacity), '0')
   const card = p.locator('[data-id="D7"]')
   await p.waitForFunction(() => document.getAnimations().every(a => a.playState === 'finished'))
   await card.dragTo(p.locator('#location h1'))
@@ -367,7 +366,11 @@ async function gestures() {
   await p.waitForFunction(() => document.getAnimations().every(a => a.playState === 'finished'))
   assert.equal(await p.locator('.card:enabled').count(), 4)
   assert.equal(await p.locator('.held').count(), 1)
-  await p.click('#flee')
+  // Read in the same task as the click, so the new cards are still on their backs whatever the machine's speed.
+  assert.equal(await p.evaluate(() => {
+    document.querySelector('#flee').click()
+    return getComputedStyle(document.querySelector('#hand .card .face')).opacity
+  }), '0')
   await p.waitForFunction(() => document.getAnimations().every(a => a.playState === 'finished'))
   assert.equal(await p.locator('.returning').count(),0)
   assert.equal(await p.locator('#hand .card:enabled').count(),4)
