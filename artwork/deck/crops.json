@@ -1,0 +1,210 @@
+{
+  "S2": {
+    "source": "sea",
+    "crop": "378x359+13+29"
+  },
+  "S3": {
+    "source": "sea",
+    "crop": "377x369+432+21"
+  },
+  "S4": {
+    "source": "sea",
+    "crop": "382x378+851+14"
+  },
+  "S5": {
+    "source": "sea",
+    "crop": "382x378+9+429"
+  },
+  "S6": {
+    "source": "sea",
+    "crop": "383x378+424+427"
+  },
+  "S7": {
+    "source": "sea",
+    "crop": "399x382+843+426"
+  },
+  "S8": {
+    "source": "sea",
+    "crop": "398x387+5+846"
+  },
+  "S9": {
+    "source": "sea",
+    "crop": "398x380+414+849"
+  },
+  "S10": {
+    "source": "sea",
+    "crop": "415x385+832+843"
+  },
+  "C2": {
+    "source": "woods",
+    "crop": "366x380+18+21"
+  },
+  "C3": {
+    "source": "woods",
+    "crop": "386x369+428+22"
+  },
+  "C4": {
+    "source": "woods",
+    "crop": "398x392+847+8"
+  },
+  "C5": {
+    "source": "woods",
+    "crop": "402x357+7+434"
+  },
+  "C6": {
+    "source": "woods",
+    "crop": "407x378+415+423"
+  },
+  "C7": {
+    "source": "woods",
+    "crop": "406x364+842+430"
+  },
+  "C8": {
+    "source": "woods",
+    "crop": "400x400+5+829"
+  },
+  "C9": {
+    "source": "woods",
+    "crop": "401x409+421+817"
+  },
+  "C10": {
+    "source": "woods",
+    "crop": "416x397+833+828"
+  },
+  "SJ": {
+    "source": "bosses",
+    "crop": "411x374+5+19"
+  },
+  "SQ": {
+    "source": "bosses",
+    "crop": "389x397+430+7"
+  },
+  "SK": {
+    "source": "bosses",
+    "crop": "411x379+838+9"
+  },
+  "SA": {
+    "source": "bosses",
+    "crop": "392x392+9+412"
+  },
+  "CJ": {
+    "source": "bosses",
+    "crop": "413x372+835+423"
+  },
+  "CQ": {
+    "source": "bosses",
+    "crop": "396x416+8+824"
+  },
+  "CK": {
+    "source": "bosses",
+    "crop": "401x415+419+822"
+  },
+  "CA": {
+    "source": "bosses",
+    "crop": "413x416+834+819"
+  },
+  "H2": {
+    "source": "healing",
+    "crop": "351x390+23+11"
+  },
+  "H3": {
+    "source": "healing",
+    "crop": "362x369+442+27"
+  },
+  "H4": {
+    "source": "healing",
+    "crop": "366x392+874+6"
+  },
+  "H5": {
+    "source": "healing",
+    "crop": "384x396+15+420"
+  },
+  "H6": {
+    "source": "healing",
+    "crop": "389x360+425+447"
+  },
+  "H7": {
+    "source": "healing",
+    "crop": "399x376+840+436"
+  },
+  "H8": {
+    "source": "healing",
+    "crop": "381x346+11+872"
+  },
+  "H9": {
+    "source": "healing",
+    "crop": "414x354+409+864"
+  },
+  "H10": {
+    "source": "healing",
+    "crop": "401x350+843+867"
+  },
+  "D2": {
+    "source": "weapons",
+    "crop": "370x371+23+20"
+  },
+  "D3": {
+    "source": "weapons",
+    "crop": "355x384+442+12"
+  },
+  "D4": {
+    "source": "weapons",
+    "crop": "376x371+850+20"
+  },
+  "D5": {
+    "source": "weapons",
+    "crop": "378x385+16+427"
+  },
+  "D6": {
+    "source": "weapons",
+    "crop": "377x387+427+422"
+  },
+  "D7": {
+    "source": "weapons",
+    "crop": "381x386+849+422"
+  },
+  "D8": {
+    "source": "weapons",
+    "crop": "377x395+22+839"
+  },
+  "D9": {
+    "source": "weapons",
+    "crop": "378x404+431+830"
+  },
+  "D10": {
+    "source": "weapons",
+    "crop": "385x403+845+833"
+  },
+  "HJ": {
+    "source": "relics",
+    "crop": "378x367+19+13"
+  },
+  "HQ": {
+    "source": "relics",
+    "crop": "384x360+431+19"
+  },
+  "HK": {
+    "source": "relics",
+    "crop": "356x382+875+1"
+  },
+  "HA": {
+    "source": "relics",
+    "crop": "356x414+21+387"
+  },
+  "DJ": {
+    "source": "relics",
+    "crop": "406x370+839+425"
+  },
+  "DQ": {
+    "source": "relics",
+    "crop": "348x405+24+827"
+  },
+  "DK": {
+    "source": "relics",
+    "crop": "382x405+432+829"
+  },
+  "DA": {
+    "source": "relics",
+    "crop": "387x408+850+826"
+  }
+}

@@ -33,6 +33,7 @@ Click a card, drag it onto your character or select it with the keyboard and pre
 - [Card data](artwork/deck/deck.json) and [class data](artwork/duo/classes.json) include all three languages. The [portrait table](artwork/duo/class-reactions.json) maps class, character and expression to 96 WebP files.
 - [Motion](src/motion.ts), [expressions](src/faces.ts) and [audio](src/audio.ts) are independent of game progression. Six landscapes follow the number of resolved cards.
 - The game uses TypeScript, Vite, Workbox and [Korrigan Kit v0.3.0](https://github.com/TravellingKorrigan/korrigan-kit/tree/v0.3.0). The kit provides storage, localisation, installation, updates, build information and the content security policy.
+- The scripts under [artwork/deck](artwork/deck) and [artwork/duo](artwork/duo) rebuild `public/art/` from the master images with ImageMagick 7. The masters, the audio originals and the contact sheets are too heavy for this branch. They are kept on the `artwork-sources` branch, which adds one commit on top of this one.
 
 ```sh
 npx playwright install chromium --only-shell
