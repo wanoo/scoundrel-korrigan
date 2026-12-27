@@ -15,7 +15,7 @@ It is built to fit into the label's ecosystem:
 - **Same foundations.** It uses [Korrigan Kit](https://github.com/TravellingKorrigan/korrigan-kit), the code the label's games share: saved games, the three languages, the install offer, quiet updates, the content security policy and the static server.
 - **Same principles.** The game makes no network request at all. Everything is bundled, a test checks it, and the browser enforces it. No ads, no tracking, no dark patterns, no timer.
 - **Same hosting.** It runs as a small Node.js application on Clever Cloud (see [Deploy](#deploy-on-clever-cloud)).
-- **Same shop window.** A game page in English, French and Spanish is proposed to the label's website, [travellingkorrigan-com](https://github.com/TravellingKorrigan/travellingkorrigan-com).
+- **Same shop window.** A game page in English, French and Spanish is proposed to the label's website in [this pull request](https://github.com/TravellingKorrigan/travellingkorrigan-com/pull/17).
 
 ## The game
 
