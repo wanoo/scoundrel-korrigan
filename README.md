@@ -4,6 +4,8 @@ A solo card game for the browser, in beta. Lead your korrigan from the standing 
 
 **Play the beta: <https://korrigan-scoundrel.cleverapps.io/>**
 
+![Four cards on the table at the standing stones: a reef shark, a war hammer, the watchers' candle and a kouign-amann](docs/screenshots/board.jpg)
+
 ## Where this game comes from
 
 [Travelling Korrigan](https://travellingkorrigan.com) is the label of my friend Horacio Gonzalez ([LostInBrittany](https://github.com/LostInBrittany)). It publishes small, calm games built on web standards, with one promise: free to play, offline, no ads. Its games so far are Menhir Mahjong, Pebble Tide and Menhir Shepherd.
@@ -19,6 +21,8 @@ It is built to fit into the label's ecosystem:
 
 ## The game
 
+![The title screen, with the two korrigans on the coast path at dusk](docs/screenshots/home.jpg)
+
 Your korrigan sets out from the standing stones and has to reach the sunset lighthouse to light it again. In between there is a wood, a ford, a beach, a coast path, and a deck of 52 cards to get through.
 
 Each round, four cards are laid in front of you. You play three of them, in any order you like. The fourth stays on the table and waits for you in the next round. That is the whole game: what to face now, what to keep for later.
@@ -30,6 +34,8 @@ Each round, four cards are laid in front of you. You play three of them, in any 
 - **Healing** cards are the hearts, from the raspberry tonic to the kouign-amann. Only one heal counts per round.
 - **Relics** are the eight red face cards. They let you retreat, strengthen a heal, swap a card with the deck or banish a monster.
 
+![A red ace is active: the sea dragon is marked to be banished without damage](docs/screenshots/relic.jpg)
+
 If the hand looks too rough, you can flee before playing the first card. All four cards go back under the deck. But not twice in a row.
 
 ### One korrigan, one class
@@ -38,15 +44,21 @@ Choose the Korrigan or the Korrigane. Each has a power that works once per game:
 
 Then choose one of six classes. The Peasant has nothing special and is the right choice to start with. The Fighter has more health but cannot flee. The Rogue has better weapons. The Cleric gets more out of every heal. The Berserker has 35 health and never heals. The Cheat has only 10, but can flee as often as they like.
 
+![The six classes, each with its health and its rule](docs/screenshots/classes.jpg)
+
 ### Made to be calm
 
 There is no timer. Every card tells you what it will do before you play it. Undo is unlimited, even after a defeat. A guided game of two rounds shows fights, healing, weapon wear and relics.
 
 The game saves to your device after every move. Play with a mouse, a finger or a keyboard.
 
+<img src="docs/screenshots/mobile.jpg" width="300" alt="On a phone: a card is selected and its cost of 9 health is shown before it is played">
+
 ### Score
 
 Every card you get past scores 1 point. Reaching the lighthouse adds your remaining health, and a final healing card left in hand adds its value too. So any win beats any defeat, and going further always scores more.
+
+![The beacon is lit: 52 cards passed, 20 health left and a final heal of 8 make a score of 80](docs/screenshots/victory.jpg)
 
 ## Run locally
 
