@@ -3,13 +3,4 @@ dist/
 .DS_Store
 review/
 /references/
-
-# Heavy art and audio sources and working notes live on the artwork-sources branch.
-/artwork/masters/
-/artwork/audio/
-/artwork/site/
-/artwork/deck/fr/
-/artwork/duo/png/
-/artwork/**/planche*.jpg
-/handout.md
 /Solitaire-Korrigan.md
