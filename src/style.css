@@ -847,3 +847,23 @@ dialog:has(#lesson) { width: min(94vw,860px) }
   }
   #hand .card[data-target].selected .face { outline: 3px solid #fff; outline-offset: 3px }
 }
+
+.toast {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  margin: auto;
+  width: max-content;
+  z-index: 9;
+  pointer-events: none;
+  padding: .15em .8em;
+  border-radius: 2em;
+  background: #102333f5;
+  border: 1px solid #d5b87eaa;
+  box-shadow: 0 4px 12px #0008;
+  color: #ffb09c;
+  font: 700 clamp(15px, 1.35vw, 22px)/1.5 'Open Sans', sans-serif;
+  white-space: nowrap;
+}
+.toast.good { color: #a2edb8 }

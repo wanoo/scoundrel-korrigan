@@ -133,5 +133,8 @@
   "swapVerb": "Swap",
   "toBottom": "{name} goes to the bottom of the deck.",
   "dragSwap": "Drag to the deck",
-  "dropSwap": "Release to swap"
+  "dropSwap": "Release to swap",
+  "points": "{n} HP",
+  "swapResult": "Card swapped",
+  "banishedShort": "Banished"
 }

@@ -102,6 +102,7 @@ async function desktop() {
   assert.match(await p.innerText('#message'), /-9 vie/)
   await click('#guard')
   await card('S9').click()
+  assert.equal(await p.innerText('#life .toast'), '-1 PV')
   assert.match(await p.innerText('#life'), /16/)
   assert.match(await p.getAttribute('#hero img','src'), /korrigan\/reactions\/rogue\/hurt/)
   await p.context().setOffline(true)

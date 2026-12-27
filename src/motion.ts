@@ -120,6 +120,22 @@ export function collect(card: HTMLButtonElement, target: HTMLElement) {
   ], { duration: 310, easing: 'cubic-bezier(.44,0,.35,1)', fill: 'forwards' }).onfinish = () => card.remove()
 }
 
+// A short word rises from the counter it concerns, then fades. The message line carries the detail.
+export function toast(target: HTMLElement, text: string, good = false) {
+  const note = document.createElement('span')
+  note.className = good ? 'toast good' : 'toast'
+  note.textContent = text
+  note.setAttribute('aria-hidden', 'true')
+  target.append(note)
+  const still = reduced()
+  note.animate([
+    { opacity: still ? 1 : 0, translate: still ? '0 -30%' : '0 40%' },
+    { opacity: 1, translate: '0 -30%', offset: .18 },
+    { opacity: 1, translate: still ? '0 -30%' : '0 -55%', offset: .75 },
+    { opacity: 0, translate: still ? '0 -30%' : '0 -90%' }
+  ], { duration: 1400, easing: 'ease-out' }).onfinish = () => note.remove()
+}
+
 export function react(target: HTMLElement, negative = false) {
   if (reduced()) return
   const peak = negative ? 'translateX(-4px) rotate(-5deg)' : 'translateY(-4px) scale(1.14)'

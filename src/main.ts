@@ -19,7 +19,7 @@ import { burnCard, burnTime } from './banish.ts'
 import { paintTargets, previewEffect } from './relics.ts'
 import { i18n, prefix, reduced, settings, store, t } from './preferences.ts'
 import { dialog, help, modal } from './dialogs.ts'
-import { collect, dealCard, draggable, exchangeTime, react, returnCards, setScene } from './motion.ts'
+import { collect, dealCard, draggable, exchangeTime, react, returnCards, setScene, toast } from './motion.ts'
 
 const $ = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!
 const deck = $<HTMLButtonElement>('#deck')
@@ -112,6 +112,11 @@ function play(action: Action) {
       visible(game).some(id => id !== game.kept && cards[id].kind === 'relic')
   faces(game, game.life < old.life ? 'hurt' : game.life > old.life ? 'smile' : relic ? 'surprise' : undefined)
   render(old, action === 'flee', burning, swapped)
+  const diff = next.life - old.life
+  if (swapped) toast(deck, t('swapResult'), true)
+  else if (burned) toast($('#life'), t('banishedShort'), true)
+  else if (diff) toast($('#life'), t('points', { n: diff > 0 ? '+' + diff : diff }), diff > 0)
+  else if (old.weapon && !next.weapon) toast(guard, t('broken'))
   const mode = phase(game)
   if (mode === 'won' || mode === 'lost') {
     if (burning) drawTimer = window.setTimeout(() => {
@@ -401,7 +406,7 @@ $('#sound').onclick = () => {
   if (settings.sound) chime([494, 659])
 }
 undo.onclick = () => {
-  document.querySelectorAll('.returning, .flames').forEach(el => el.remove())
+  document.querySelectorAll('.returning, .flames, .toast').forEach(el => el.remove())
   const old = game
   if (save.actions.at(-1) === 'draw') save.actions.pop()
   save.actions.pop()

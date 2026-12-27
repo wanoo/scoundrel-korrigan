@@ -133,5 +133,8 @@
   "swapVerb": "Cambiar",
   "toBottom": "{name} va al fondo del mazo.",
   "dragSwap": "Arrastra al mazo",
-  "dropSwap": "Suelta para cambiar"
+  "dropSwap": "Suelta para cambiar",
+  "points": "{n} PV",
+  "swapResult": "Carta cambiada",
+  "banishedShort": "Desterrado"
 }

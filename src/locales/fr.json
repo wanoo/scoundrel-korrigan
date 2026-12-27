@@ -133,5 +133,8 @@
   "swapVerb": "Échanger",
   "toBottom": "{name} passe sous la pioche.",
   "dragSwap": "Glisse vers la pioche",
-  "dropSwap": "Relâche pour échanger"
+  "dropSwap": "Relâche pour échanger",
+  "points": "{n} PV",
+  "swapResult": "Carte échangée",
+  "banishedShort": "Monstre banni"
 }
