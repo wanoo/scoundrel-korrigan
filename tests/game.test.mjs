@@ -97,9 +97,6 @@ test('seul le personnage choisi a son pouvoir et il ne coûte aucune carte', () 
   assert.equal(girl.life,13)
   assert.equal(move(girl,'heal'),girl)
   assert.equal(move(girl,'dodge'),girl)
-  const legacy = replay({role:'peasant',order:opening,actions:[{card:'C8'},'heal','dodge',{card:'C2'}]})
-  assert.equal(legacy.life,15)
-  assert.equal(legacy.hero,'korrigane')
 })
 
 test('un 2 brise seulement une arme utilisée, y compris pour le Voleur', () => {
@@ -183,16 +180,6 @@ test('le roi ne déclenche ni carte écartée ni pouvoir en attente', () => {
   assert.equal(swapped.life,8)
 })
 
-test('anciennes sauvegardes avec roi résolu ou expiré', () => {
-  const save = {role:'peasant',order:order(['HK','D4','C3','H6'])}
-  const played = replay({...save,actions:[{card:'HK'},{card:'D4',insteadOf:'C3'}]})
-  assert.deepEqual(visible(played),['C3','H6'])
-  assert.equal(played.weapon,'D4')
-  const expired = replay({...save,actions:[{card:'C3'},{card:'D4'},{card:'HK'},'draw']})
-  assert.equal(expired.kept,'H6')
-  assert.equal(expired.exchange,false)
-})
-
 test('retraite tardive, main incomplète et dernier monstre obligatoire', () => {
   const g = { ...start(ids,'peasant'), deck:[], hand:['HJ','SA','C7',null] }
   const after = run(g,'HJ','draw')
@@ -257,6 +244,11 @@ test('les trois langues ont les mêmes clés et les mêmes paramètres', () => {
     [lang, JSON.parse(readFileSync('src/locales/' + lang + '.json', 'utf8'))]))
   assert.deepEqual(translationGaps(locales), {})
   const params = text => (text.match(/\{\w+\}/g) ?? []).sort()
+  const source = ['index.html', ...readdirSync('src').filter(f => f.endsWith('.ts')).map(f => 'src/' + f)]
+    .map(path => readFileSync(path, 'utf8')).join('\n')
+  const used = [...source.matchAll(/\bt\('(\w+)'[,)]|data-i18n(?:-label)?="(\w+)"/g)].map(m => m[1] ?? m[2])
+  assert.ok(used.length > 50)
+  assert.deepEqual(used.filter(key => !locales.en[key]), [])
   for (const dict of Object.values(locales)) {
     for (const key of stages) assert.ok(dict[key])
     for (const [key, text] of Object.entries(dict)) {

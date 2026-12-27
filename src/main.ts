@@ -17,7 +17,7 @@ import { icon, triskel } from './icons.ts'
 import { chime, rustle, updateMusic } from './audio.ts'
 import { burnCard, burnTime } from './banish.ts'
 import { paintTargets, previewEffect } from './relics.ts'
-import { i18n, reduced, settings, store, t } from './preferences.ts'
+import { i18n, prefix, reduced, settings, store, t } from './preferences.ts'
 import { dialog, help, modal } from './dialogs.ts'
 import { collect, dealCard, draggable, exchangeTime, react, returnCards, setScene } from './motion.ts'
 
@@ -35,6 +35,8 @@ const slots = Array.from({ length: 4 }, () => {
   return slot
 })
 const key = 'game-v2'
+// Another tab or the installed app saved a move: show its game instead of overwriting it.
+addEventListener('storage', e => { if (e.key === prefix + key) location.reload() })
 let save: Save
 let game: Game
 let chosen: Hero | undefined

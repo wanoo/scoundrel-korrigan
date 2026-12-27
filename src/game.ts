@@ -146,22 +146,9 @@ export function move(g: Game, action: Action): Game {
 
 export function replay(save: Save) {
   if (!Array.isArray(save.actions)) throw Error('Invalid history')
-  // Old saves had two powers. Honour previous uses while replaying their history.
-  const hero = save.hero ?? (save.actions.includes('heal') ? 'korrigane' : 'korrigan')
   return save.actions.reduce((game, action) => {
-    const legacy = save.hero === undefined && (action === 'heal' || action === 'dodge')
-    // Historical kings resolved a different visible card, or expired on a draw.
-    // Only replay understands this representation. New actions always use swap.
-    const oldChoice = action && typeof action === 'object' && 'insteadOf' in action
-    const oldDraw = action === 'draw' && visible(game).length === 1
-    if (game.exchange && (oldDraw || oldChoice)) {
-      if (oldChoice && (typeof action.insteadOf !== 'string' || !game.hand.includes(action.insteadOf) ||
-          action.insteadOf === action.card)) throw Error('Invalid king target')
-      game = { ...game, exchange: false }
-    }
-    const before: Game = legacy ? { ...game, hero: action === 'heal' ? 'korrigane' : 'korrigan' } : game
-    const next = move(before, action)
-    if (next === before) throw Error('Invalid action')
-    return legacy ? { ...next, hero } : next
-  }, start(save.order, save.role, hero))
+    const next = move(game, action)
+    if (next === game) throw Error('Invalid action')
+    return next
+  }, start(save.order, save.role, save.hero))
 }

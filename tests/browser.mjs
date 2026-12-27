@@ -334,28 +334,17 @@ async function music() {
   console.log('OK · musique hors ligne, volume mémorisé et coupure du son')
 }
 
-async function migration() {
-  const p = await open()
-  await p.evaluate(order => {
-    localStorage.clear()
-    localStorage.setItem('solitaire-korrigan:lang', JSON.stringify('en'))
-    localStorage.setItem('solitaire-korrigan:game-v2', JSON.stringify({
-      role:'peasant', hero:'korrigan', order, actions:[{card:'HK'},{card:'D4',insteadOf:'C3'}]
-    }))
-  }, ['HK','D4','C3','H6',...ids.filter(id => !['HK','D4','C3','H6'].includes(id))])
-  await p.reload()
-  await p.waitForSelector('#step')
-  assert.equal(await p.title(),'Scoundrel Korrigan')
-  assert.equal(await p.getAttribute('html','lang'),'en')
-  assert.match(await p.innerText('#guard'),/4 · ≤14/)
-  await p.click('#undo')
-  await p.focus('[data-id="C3"]')
-  await p.keyboard.press('Enter')
-  await p.reload()
-  await p.waitForSelector('#step')
-  assert.equal(await p.locator('[data-id="C3"]').count(),0)
-  assert.equal(await p.locator('[data-id="D4"]').count(),1)
-  await p.close()
+async function tabs() {
+  const context = await browser.newContext({ locale: 'fr-FR', reducedMotion: 'reduce' })
+  const [a, b] = [await context.newPage(), await context.newPage()]
+  for (const p of [a, b]) await p.goto(url)
+  await load(a)
+  await b.waitForSelector('[data-id="S9"]')
+  await a.click('[data-id="D7"]')
+  await b.waitForSelector('#guard img')
+  assert.equal(await b.locator('#hand .card').count(), 3)
+  await context.close()
+  console.log('OK · un second onglet reprend la partie sauvegardée')
 }
 
 async function gestures() {
@@ -440,7 +429,7 @@ try {
   if (captures) await mkdir(captures, { recursive: true })
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_BIN })
   await music()
-  await migration()
+  await tabs()
   await relics()
   await desktop()
   await gestures()

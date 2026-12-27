@@ -10,8 +10,7 @@ const paths = {
   heart: '<path fill="currentColor" d="M12 21C10 19 2 13.5 2 8a5.4 5.4 0 0 1 10-2.8A5.4 5.4 0 0 1 22 8c0 5.5-8 11-10 13z"/><path d="M5 8a2.6 2.6 0 0 1 2.5-2.5" stroke="white" opacity=".55"/>',
   shield: '<path fill="currentColor" d="M12 2Q17 5 21 5c0 9-2 13-9 17C5 18 3 14 3 5q4 0 9-3z"/><path d="M12 5Q15 7 18 7c-.3 6-1.5 9-6 12z" fill="#000" opacity=".22" stroke="none"/>',
   paw: '<g fill="currentColor" stroke="none"><ellipse cx="9" cy="5.6" rx="2.4" ry="3.6" transform="rotate(-10 9 5.6)"/><ellipse cx="15" cy="5.6" rx="2.4" ry="3.6" transform="rotate(10 15 5.6)"/><ellipse cx="3.7" cy="10" rx="2.3" ry="3.3" transform="rotate(-25 3.7 10)"/><ellipse cx="20.3" cy="10" rx="2.3" ry="3.3" transform="rotate(25 20.3 10)"/><path d="M12 10c3 0 8 6 8 8.5 0 5-6 2-8 2s-8 3-8-2C4 16 9 10 12 10"/></g>',
-  cards: '<rect x="8" y="4" width="12" height="16" rx="2" transform="rotate(12 14 12)"/><path d="M6 6 2 7l2 13q.2 1 2 1l4-1"/>',
-  arrow: '<path d="M3 12h17m-6-6 6 6-6 6"/>'
+  cards: '<rect x="8" y="4" width="12" height="16" rx="2" transform="rotate(12 14 12)"/><path d="M6 6 2 7l2 13q.2 1 2 1l4-1"/>'
 }
 
 export function icon(name: keyof typeof paths) {
